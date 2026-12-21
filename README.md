@@ -110,12 +110,147 @@ digital goods.
 
 ## How it works
 
+Cartly has two halves. The **offline half** ran once, on free Kaggle GPUs, and turned raw product listings into a
+searchable catalog. The **online half** runs on your laptop for every message, with no GPU and no internet.
+
+### The big picture
+
+```mermaid
+flowchart LR
+    subgraph OFFLINE["Offline: built once on Kaggle GPUs"]
+        direction TB
+        RAW["Raw Amazon India listings<br/>(Kaggle CSVs, ~2 GB)"] --> CLEAN["Clean, de-duplicate,<br/>pick ~95k products"]
+        CLEAN --> TAG["Big Qwen models tag<br/>images and text,<br/>write descriptions"]
+        TAG --> EMB["Encode every product:<br/>Qwen3-Embedding (text)<br/>SigLIP2 (image)"]
+        EMB --> CAT[("Catalog + vectors<br/>published on Kaggle")]
+        SYN["Synthetic + hand-labelled<br/>queries"] --> FT["Fine-tune Laya<br/>decision heads"]
+        FT --> W[("Model weights<br/>published on Hugging Face")]
+    end
+
+    subgraph ONLINE["Online: on your laptop, per message"]
+        direction TB
+        U(["You type a message"]) --> UND["1 Understand<br/>rules + Laya"]
+        UND --> SRCH["2 Search<br/>Qdrant hybrid"]
+        SRCH --> RANK["3 Rank<br/>+ variety"]
+        RANK --> EXP["4 Explain<br/>small Qwen + checker"]
+        EXP --> PAGE(["12 cards, filters,<br/>a short note"])
+    end
+
+    CAT -. "setup.py downloads" .-> SRCH
+    W -. "setup.py downloads" .-> UND
 ```
-your message ─► 1. Understand ─► 2. Search ─────► 3. Rank ──► 4. Explain ─► page
-                rules + Laya     Qdrant: text,     features,   Qwen writes
-                (~150 ms)        image, keyword    variety     a checked note
-                                 lists, merged     (~25 ms)    (streams in)
+
+### One message, step by step
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant API as FastAPI server
+    participant Rules as Rule parser
+    participant Laya as Laya heads (ONNX)
+    participant Q as Qdrant
+    participant R as Ranker
+    participant Qwen as Qwen3-0.6B (llama-server)
+
+    User->>API: "red saree for wedding under 3000"
+    API->>Rules: extract price, colour, brand, size, category
+    Rules-->>API: colour=red, category=sarees, price≤3000 (~3 ms)
+    API->>Laya: state JSON (message + session)
+    Laya-->>API: intent=new_search, visual_intent=high, budget=strict (~60-150 ms)
+    Note over API: Rules + Laya answers = search plan
+    API->>Q: text vector + image vector + BM25 keywords, with filters
+    Q-->>API: three candidate lists, merged by category weights (~25 ms)
+    API->>R: ~60 candidates
+    R-->>API: top 12, spread across brands and looks
+    API-->>User: stream filters + 12 cards
+    API->>Qwen: facts of top 4 + restated need
+    Qwen-->>API: two-sentence note
+    Note over API: every price, rating and name checked against catalog facts
+    API-->>User: stream the checked note
 ```
+
+The page streams events (`filters`, `cards`, `note`, `suggestions`), so products show up before the note is
+written.
+
+### The models and what each one does
+
+| Model | Job | Where it runs | Size | Weights |
+|---|---|---|---|---|
+| **Rule parser** (code, not a model) | Exact facts: prices, colours, brands, sizes, specs | API process | — | in this repo |
+| **Laya heads** (fine-tuned mmBERT-base) | Judgement: what the user means | API process, ONNX Runtime | ~1.1 GB | [`mithil77/cartly-models`](https://huggingface.co/mithil77/cartly-models) |
+| **Qwen3-Embedding-0.6B** | Turns the query's meaning into a vector | API process, ONNX (8-bit) | ~1.0 GB | same repo |
+| **SigLIP2 base** | Turns the query (or a photo) into an image-space vector | API process, ONNX / PyTorch | ~1.0 GB | same repo + Google's |
+| **BM25** | Exact word matches | Qdrant | — | built from the catalog |
+| **Qwen3-0.6B** (GGUF Q4_K_M) | Writes the short note and answers questions about shown products | `llama-server`, 2 threads | ~0.4 GB | [`unsloth/Qwen3-0.6B-GGUF`](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF) |
+
+### Laya: the decision layer
+
+Rules can read the word *Nike*, but only judgement can tell whether "blue jeans with nike design" means jeans
+*made by* Nike or jeans with a Nike-style *print*. That judgement is Laya's job.
+
+[Laya](https://github.com/NandhaKishorM/laya) is a decision model: it reads a state and answers fixed questions
+with calibrated probabilities. It never writes text. Cartly fine-tuned the multilingual checkpoint and then
+replaced Laya's per-question passes with **one-pass heads**: the encoder reads the message once, and each
+question gets its own small head on top. That cut a turn from about 2 s to about 60–90 ms on two laptop cores.
+
+```mermaid
+flowchart TB
+    S["State JSON<br/>message + last filters + what is on screen"] --> ENC["mmBERT-base encoder<br/>(fine-tuned as Laya, ~322M params)<br/>reads the state ONCE"]
+    ENC --> H1["intent<br/>new_search · refine · sort · similar_to ·<br/>product_question · compare · chitchat · out_of_scope"]
+    ENC --> H2["reference<br/>what 'it' / 'these' points to"]
+    ENC --> H3["brand_role<br/>made_by · logo_on_item · compared_against"]
+    ENC --> H4["visual_intent<br/>does the look matter?"]
+    ENC --> H5["needs_explanation<br/>wants advice, not just a list?"]
+    ENC --> H6["budget_strictness 0-3<br/>specificity 0-3"]
+    ENC --> H7["category_l1<br/>18 groups + unclear<br/>(only if rules found none)"]
+    H1 & H2 & H3 & H4 & H5 & H6 & H7 --> CAL["Temperature calibration<br/>per question"]
+    CAL --> ROUTE{"intent confidence"}
+    ROUTE -- "high" --> GO["Follow the plan"]
+    ROUTE -- "medium" --> SAFE["Safe variant: new search,<br/>old filters kept as soft"]
+    ROUTE -- "low" --> SLOW["Qwen rewrites the message,<br/>rules + Laya run once more"]
+```
+
+Each head is an attention pooling layer plus a linear layer over the shared hidden states. On the held-out
+calibration set the heads score 98% on `intent`, 99% on `reference`, `brand_role` and `visual_intent`, and 86% on
+`category_l1` (which is asked only when the rules found no category). If
+Laya is missing or slow, the rule parser alone still produces a usable plan.
+
+Three Laya checkpoints are published in [`mithil77/cartly-models`](https://huggingface.co/mithil77/cartly-models)
+under `models/laya/`:
+
+| Folder | What it is | Used by the app |
+|---|---|---|
+| `models/laya/heads/` | The shipped one-pass heads on the multilingual encoder (PyTorch) | Exported to ONNX (`models/onnx/laya/`), which is what the app loads |
+| `models/laya/ml-base/` | Full Laya fine-tune on `laya-multilingual` (mmBERT-base) | No; kept for retraining and comparison |
+| `models/laya/en-base/` | Full Laya fine-tune on English `laya` (ModernBERT-large) | No; English only. The multilingual heads came within 2.2 intent points of it, so Cartly ships multilingual |
+
+Each folder holds the weights, tokenizer, training log and dev/calibration predictions. Training ran on Kaggle
+(`scripts/kaggle/s54_*`, `s55_*`); the design is in [docs/05](docs/05-laya-decision-layer.md).
+
+### Qwen: the language layer
+
+Qwen is used at two sizes. **Offline**, larger Qwen models on Kaggle GPUs read product images, wrote attributes,
+captions and descriptions, and generated training queries. **Online**, a small Qwen3-0.6B runs on your CPU
+through llama.cpp and writes only a few sentences per turn.
+
+```mermaid
+flowchart LR
+    P["Top 4 products"] --> F["Code trims facts:<br/>short title, price, rating,<br/>3 attributes, 1 pro, 1 con"]
+    N["Search plan"] --> NEED["Code restates the need<br/>(no chat history in prompt)"]
+    F & NEED --> PR["Prompt under 500 tokens<br/>fixed cached prefix"]
+    PR --> QW["Qwen3-0.6B Q4_K_M<br/>thinking off, 60-token cap"]
+    QW --> CHK{"Checker: every number<br/>and name in the facts?"}
+    CHK -- "yes" --> SHOW["Show the sentence"]
+    CHK -- "no" --> DROP["Drop the sentence;<br/>fall back to a template"]
+```
+
+Small models invent details, so Qwen is never trusted alone: it sees only facts about products already on
+screen, and code checks every price, rating and product name in its output before it is shown. Qwen is skipped
+entirely for chitchat, sorting, paging and "more like this", where code-built replies are faster and safer. The
+design is in [docs/06](docs/06-qwen-language-layer.md).
+
+### In words
 
 1. **Understand.** A rule parser reads prices, brands, colours, sizes and categories from the message. A
    fine-tuned [Laya](https://huggingface.co/convaiinnovations/laya-multilingual) model then answers a few
