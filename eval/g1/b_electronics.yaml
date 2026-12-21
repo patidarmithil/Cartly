@@ -1,0 +1,117 @@
+# G1 part B: mobiles, laptops and computers, audio, TVs cameras and wearables.
+# Hand-written for Phase 5 step 5.3. Never used for training. Format: see eval/g1.py.
+# The anchors below hold title words that mark an accessory, so "phone" and "laptop" searches score real devices.
+
+# ---------------------------------------------------------------- mobiles
+- {q: "phone under 15000 with best camera", case: ranking wish, i: new_search, x: 1, bs: 2, s: 2, c: mobiles,
+   rel: {g: [mobiles], t: ['phone|5g|smartphone'], max: 15000,
+         tn: &phone_tn ['\b(case|cover|guard|cable|holder|stand|tripod|tempered glass|protector|skin|adapter|earphones?|stylus|mount|ring holder|pouch|strap|armband|selfie|cooler|power ?bank|battery (pack|case|replacement))\b|\bcharger\b(?! ?(in|incl))']}}
+- {q: "8GB RAM 128GB 5G phone", case: pure specs, i: new_search, s: 2, c: mobiles,
+   rel: {g: [mobiles], t: ['8 ?gb', '128 ?gb'], tn: *phone_tn}}
+- {q: "iPhone 15 cover", case: accessory or device, i: new_search, s: 2, c: mobiles,
+   rel: {g: [mobiles], t: ['iphone 15', 'case|cover']}}
+- {q: "charger for samsung s23", case: compatibility, i: new_search, s: 2, c: mobiles,
+   rel: {g: [mobiles, laptops_computers, tv_cameras_wearables], t: ['charger|adapter|charging']}}
+- {q: "a simple phone for my parents with a big screen", case: use not a spec, i: new_search, s: 2, c: mobiles,
+   rel: {g: [mobiles], t: ['phone|5g|smartphone'], tn: *phone_tn}}
+- {q: "redmi note 12 pro 5g", case: known item, i: new_search, b: made_by_brand, s: 3, c: mobiles,
+   rel: {g: [mobiles], t: ['redmi note 1[123]'], tn: *phone_tn}}
+- {q: "oneplus nord jaisa koi phone 20000 ke andar", lang: hi, case: similar to a named item, i: similar_to, r: named_product, b: compared_against, bs: 2, c: mobiles,
+   rel: {g: [mobiles], t: ['phone|5g|smartphone'], tn: *phone_tn, max: 20000}}
+- {q: "samsung ka 5g phone 20 hazaar tak", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, bs: 2, s: 2, c: mobiles,
+   rel: {g: [mobiles], brand: [samsung], t: ['phone|5g|smartphone|galaxy'], tn: *phone_tn, max: 20000}}
+- {q: "10000mah power bank with fast charging", case: number with a unit, i: new_search, s: 2, c: mobiles,
+   rel: {g: [mobiles, audio, tv_cameras_wearables], t: ['power ?bank', '10000|10,000|10k']}}
+- {q: "spigen case for iphone 14", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: mobiles,
+   rel: {g: [mobiles], brand: [spigen], t: ['iphone 14']}}
+- {q: "iphone 14 ke liye tempered glass", lang: hi, case: accessory or device, i: new_search, s: 2, c: mobiles,
+   rel: {g: [mobiles], t: ['iphone 14', 'glass|guard|protector']}}
+- {q: "iphone 17 pro max", case: not in the catalog, i: new_search, b: made_by_brand, s: 3, c: mobiles, absent: 1,
+   rel: {g: [mobiles], t: ['iphone'], tn: *phone_tn}}
+- {q: "which of these lasts longest on one charge?", case: question over shown items, i: compare, r: last_results, x: 1, c: mobiles,
+   ctx: {has_results: true, last_query: "5g phone under 20000", last_intent: new_search}}
+- {q: "isme kitna RAM hai?", lang: hi, case: question about a product, i: product_question, r: one_shown_product, c: mobiles,
+   ctx: {has_results: true, last_query: "samsung 5g phone", focus_product: "Samsung Galaxy M14 5G (Smoky Teal, 6GB, 128GB Storage)", last_intent: new_search}}
+
+# ---------------------------------------------------------------- laptops and computers
+- {q: "laptop for coding under 60000", case: use mapped to specs, i: new_search, bs: 2, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['laptop|notebook|thinkpad|vivobook|ideapad|inspiron|pavilion|macbook'], max: 60000,
+         tn: &laptop_tn ['bag|sleeve|stand|charger|adapter|skin|keyboard|cooling|cooler|battery|protector|table|desk|cover|case|mouse|cable|hub|dock|lock|screen guard|replacement|sticker|tray|fan']}}
+- {q: "i5 12th gen 16gb 512 ssd laptop", case: model tokens, i: new_search, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['i5', '16 ?gb'], tn: *laptop_tn}}
+- {q: "gaming laptop RTX 4060", case: not in the catalog, i: new_search, s: 2, c: laptops_computers, absent: 1,
+   rel: {g: [laptops_computers], t: ['rtx|gaming'], tn: *laptop_tn}}
+- {q: "lightweight laptop for travelling", case: relative word, i: new_search, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['laptop|notebook|thinkpad|vivobook|ideapad|inspiron|pavilion|macbook'], tn: *laptop_tn}}
+- {q: "mechanical keyboard with blue switches", case: sub-attribute, i: new_search, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['mechanical', 'keyboard']}}
+- {q: "is 8gb ram enough for coding?", case: general question, i: product_question, x: 1, c: laptops_computers}
+- {q: "hp ka laptop 40 hazaar ke andar", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, bs: 2, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], brand: [hp], t: ['laptop|notebook|pavilion|chromebook'], tn: *laptop_tn, max: 40000}}
+- {q: "logitech wireless mouse", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], brand: [logitech], t: ['mouse']}}
+- {q: "27 inch monitor for office work", case: number with a unit, i: new_search, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers, tv_cameras_wearables], t: ['monitor', '27']}}
+- {q: "macbook air jaisa par windows wala", lang: hi, case: brand as comparison, i: new_search, b: compared_against, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['laptop|notebook|thinkpad|vivobook|ideapad|inspiron|pavilion|zenbook|swift'], tn: ['macbook|apple|bag|sleeve|stand|charger|adapter|skin|keyboard|cooling|battery|protector|cover|case']}}
+- {q: "1tb ssd sabse sasta wala", lang: hi, case: cheapest, i: new_search, bs: 1, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['ssd', '1 ?tb']}}
+- {q: "wifi router for a 2bhk, good range", case: use not a spec, i: new_search, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['router|mesh']}}
+- {q: "printer with scanner for home", case: plain search, i: new_search, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['printer', 'scan|all-in-one|all in one|multi']}}
+
+# ---------------------------------------------------------------- audio
+- {q: "earbuds with ANC under 2000", case: acronym, i: new_search, bs: 2, s: 2, c: audio,
+   rel: {g: [audio], t: ['earbud|tws|buds|earphone|in-ear|in ear', 'anc|noise cancel'], max: 2000}}
+- {q: "headphones with good bass", case: quality judged in reviews, i: new_search, s: 2, c: audio,
+   rel: {g: [audio], t: ['headphone|over-ear|over ear|on-ear|on ear']}}
+- {q: "bluetooth speaker for a house party", case: use, i: new_search, s: 2, c: audio,
+   rel: {g: [audio], t: ['speaker']}}
+- {q: "neckband with 40 hour battery", case: number with a unit, i: new_search, s: 2, c: audio,
+   rel: {g: [audio], t: ['neckband']}}
+- {q: "suggest the best earbuds under 2000", case: best or top, i: new_search, x: 1, bs: 2, s: 2, c: audio,
+   rel: {g: [audio], t: ['earbud|tws|buds|in-ear|in ear'], max: 2000}}
+- {q: "boat ke earbuds 1500 tak", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, bs: 2, s: 2, c: audio,
+   rel: {g: [audio], brand: [boat], t: ['earbud|tws|buds|airdopes'], max: 1500}}
+- {q: "jbl jaisa speaker par kam daam me", lang: hi, case: brand as comparison, i: new_search, b: compared_against, bs: 1, s: 1, c: audio,
+   rel: {g: [audio], t: ['speaker'], tn: ['\bjbl\b']}}
+- {q: "soundbar for a 43 inch tv", case: accessory or device, i: new_search, s: 2, c: audio,
+   rel: {g: [audio, tv_cameras_wearables], t: ['soundbar|sound bar']}}
+- {q: "sony wh-1000xm5", case: known item, i: new_search, b: made_by_brand, s: 3, c: audio,
+   rel: {g: [audio], brand: [sony], t: ['headphone|wh-|wh ']}}
+- {q: "gym ke liye earphones jo kaan se gire nahi", lang: hi, case: use, i: new_search, s: 2, c: audio,
+   rel: {g: [audio], t: ['earbud|tws|buds|earphone|neckband|in-ear|in ear']}}
+- {q: "wired earphones with mic for office calls", case: plain search, i: new_search, s: 2, c: audio,
+   rel: {g: [audio], t: ['earphone|headphone|headset', 'mic'], tn: ['wireless|bluetooth|tws']}}
+- {q: "compare the top two for me", case: compare, i: compare, r: last_results, x: 1, c: audio,
+   ctx: {has_results: true, last_query: "noise cancelling headphones", last_intent: new_search}}
+
+# ---------------------------------------------------------------- TVs, cameras, wearables
+- {q: "55 inch 4K TV under 40000", case: three exact constraints, i: new_search, bs: 2, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables, audio, home_kitchen], t: ['55', '4k|uhd|ultra hd', 'tv|television'], max: 40000,
+         tn: &tv_tn ['mount|stand|remote|cover|bracket|cable|stabilizer|stabiliser|trolley|table|cabinet|unit|box|antenna']}}
+- {q: "tv for a small bedroom", case: room not a size, i: new_search, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables], t: ['\btv\b|television'], tn: *tv_tn}}
+- {q: "camera for vlogging", case: use, i: new_search, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables], t: ['camera|vlog|gopro|action cam']}}
+- {q: "smartwatch with calling under 3000", case: feature flag, i: new_search, bs: 2, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables, bags_watches_accessories, mobiles], t: ['smart ?watch', 'call'], max: 3000, tn: ['strap|band for|case|cover|protector|guard|charger']}}
+- {q: "fire boltt ki smartwatch 2000 tak", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, bs: 2, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables, bags_watches_accessories, mobiles], brand: [fire-boltt], t: ['watch'], max: 2000}}
+- {q: "samsung 32 inch smart tv", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables], brand: [samsung], t: ['32', '\btv\b|television'], tn: *tv_tn}}
+- {q: "cctv camera for home with night vision", case: plain search, i: new_search, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables, digital], t: ['cctv|security|camera']}}
+- {q: "tripod that works for phone and dslr", case: plain search, i: new_search, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables, mobiles], t: ['tripod']}}
+- {q: "sandisk 128gb memory card", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables, laptops_computers, mobiles], brand: [sandisk], t: ['128']}}
+- {q: "ghar ke liye 43 inch ka smart tv", lang: hi, case: three exact constraints, i: new_search, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables], t: ['43', '\btv\b|television'], tn: *tv_tn}}
+- {q: "fitness band jo steps aur neend track kare", lang: hi, case: feature flag, i: new_search, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables, bags_watches_accessories, mobiles], t: ['band|tracker|smart ?watch'], tn: ['strap|replacement|case|cover|protector|guard|charger']}}
+- {q: "noise smartwatch", case: brand as maker, i: new_search, b: made_by_brand, s: 1, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables, bags_watches_accessories, mobiles], brand: [noise], t: ['watch']}}
+- {q: "kya ye paani me kharab to nahi hogi?", lang: hi, case: question about a product, i: product_question, r: one_shown_product, c: tv_cameras_wearables,
+   ctx: {has_results: true, last_query: "smartwatch under 3000", focus_product: "Fire-Boltt Ninja Call Pro Plus Smart Watch", last_intent: new_search}}

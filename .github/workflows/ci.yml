@@ -1,0 +1,16 @@
+# Unit tests that need no Qdrant, no catalog and no model files (Phase 9). The integration tests run locally
+# with `python phase4/run.py test`; a smoke test on a tiny fixture catalog is still to come.
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: python -m compileall -q backend scripts eval
+      - run: python -X utf8 -m pytest -q backend/tests/test_rank.py backend/tests/test_api.py

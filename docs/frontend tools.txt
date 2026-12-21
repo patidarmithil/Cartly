@@ -1,0 +1,78 @@
+1. Recommended tools
+
+
+
+
+
+
+
+
+
+1. React + Vite — UI foundation
+Essential
+Build the navbar, search interface, category tiles, product cards, filters, and responsive layouts. Keep your existing React + Vite setup if Cartly already uses it.
+Install only if missing: npm install react react-dom
+
+
+
+
+
+
+
+
+
+
+
+
+2. Tailwind CSS — styling
+Essential
+Build the warm cream background, typography scale, spacing, rounded search bar, category strips, grid layouts, and responsive breakpoints without writing large amounts of custom CSS.
+Follow the installation guide for your existing Vite/Tailwind version rather than blindly reinstalling it.
+
+
+
+
+
+
+
+
+
+
+
+
+3. Motion for React — UI animations
+Recommended
+Animate product cards on entry, category hover states, search-chip removal, dropdowns, and layout changes when filters are applied.
+Install: npm install motion
+
+
+
+
+
+
+
+
+
+
+
+
+4. GSAP + ScrollTrigger — advanced animation
+Optional
+Use for complex scroll-linked hero scenes, pinned sections, or carefully choreographed transitions. It is not necessary for a polished search page.
+Install if needed: npm install gsap
+
+
+
+
+
+
+
+
+
+
+
+
+5. Lucide React — icons
+Recommended
+Use consistent icons for search, voice input, image upload, favorites, filters, and navigation arrows.
+Install: npm install lucide-react

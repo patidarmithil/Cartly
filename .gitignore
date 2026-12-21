@@ -1,0 +1,26 @@
+data/
+build/
+Kaggle Output/
+deploy/qdrant_storage/
+models/
+__pycache__/
+*.pyc
+.venv/
+*.log
+.env
+.venv-laya/
+
+# llama.cpp release binaries (Phase 1, downloaded by hand or by setup)
+tools/llama.cpp/
+
+# scripts/setup.py staging
+.setup/
+.release/
+
+# local tooling and scratch
+.pytest_cache/
+.claude/
+.release_dl/
+New Text Document.txt
+# the logo lives at docs/assets/cartly-logo.png
+Cartly Gradient Shopping Bag Logo.png

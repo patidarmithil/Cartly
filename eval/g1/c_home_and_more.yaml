@@ -1,0 +1,248 @@
+# G1 part C: home and kitchen, beauty, sports, toys and baby, car and bike, stationery, books, grocery, digital.
+# Hand-written for Phase 5 step 5.3. Never used for training. Format: see eval/g1.py.
+# Stationery has 58 products; pens and notebooks are mostly filed under laptops and computers, so its searches
+# accept the groups those products really sit in.
+
+# ---------------------------------------------------------------- home and kitchen
+- {q: "mixer grinder 750 watt 3 jar", case: specs, i: new_search, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['mixer|grinder', '750']}}
+- {q: "king size cotton bedsheet", case: size as a word, i: new_search, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['bed ?sheet', 'king'], material: [cotton, cotton blend], soft: [material]}}
+- {q: "boho wall hanging", case: visual inside a supporting group, i: new_search, v: 1, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['wall hanging|wall decor|macrame|hanging']}}
+- {q: "non-stick pan induction compatible", case: compatibility flag, i: new_search, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['pan|tawa|kadai|kadhai|wok', 'induction']}}
+- {q: "storage boxes for the kitchen", case: broad, i: new_search, s: 1, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['container|storage|box|jar|canister']}}
+- {q: "pressure cooker 5 litre", case: capacity with a unit, i: new_search, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['cooker', '5 ?l|5-l|5 litre|5 liter']}}
+- {q: "prestige ka 3 litre cooker", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], brand: [prestige], t: ['cooker']}}
+- {q: "room heater for winters under 2000", case: budget, i: new_search, bs: 2, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['heater'], tn: ['water heater|geyser|rod'], max: 2000}}
+- {q: "milton steel water bottle 1 litre", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], brand: [milton], t: ['bottle|flask']}}
+- {q: "ceiling pankha jo kam bijli khaye", lang: hi, case: use not a spec, i: new_search, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['fan'], tn: ['cooler|laptop|cpu|usb|table|exhaust|pedestal|wall|tower|regulator']}}
+- {q: "cushion covers set of 5", case: pack count, i: new_search, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['cushion']}}
+- {q: "bedroom ke liye neele parde", lang: hi, case: plain search, i: new_search, v: 1, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['curtain'], color: [blue]}}
+- {q: "ro uv water purifier for home", case: plain search, i: new_search, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['purifier']}}
+- {q: "kent jaisa purifier lekin kam keemat ka", lang: hi, case: brand as comparison, i: new_search, b: compared_against, bs: 1, s: 1, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['purifier'], tn: ['\bkent\b']}}
+
+# ---------------------------------------------------------------- beauty and personal care
+- {q: "sunscreen for oily skin SPF 50", case: skin type and a number, i: new_search, s: 2, c: beauty,
+   rel: {g: [beauty, toys_baby], t: ['sunscreen|sun screen|sunblock|spf', '50']}}
+- {q: "shampoo for hair fall", case: concern, i: new_search, s: 2, c: beauty,
+   rel: {g: [beauty, toys_baby], t: ['shampoo']}}
+- {q: "paraben free face wash", case: free-from claim, i: new_search, s: 2, c: beauty,
+   rel: {g: [beauty, toys_baby], t: ['face ?wash|cleanser', 'paraben']}}
+- {q: "nude matte lipstick", case: shade is visual, i: new_search, v: 1, s: 2, c: beauty,
+   rel: {g: [beauty], t: ['lipstick|lip colou?r|lip crayon', 'matte']}}
+- {q: "is this safe to use during pregnancy?", case: medical question, i: product_question, r: one_shown_product, c: beauty,
+   ctx: {has_results: true, last_query: "vitamin c face serum", focus_product: "Minimalist 10% Vitamin C Face Serum", last_intent: new_search}}
+- {q: "mamaearth ka face wash oily skin ke liye", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: beauty,
+   rel: {g: [beauty, toys_baby], brand: [mamaearth], t: ['face ?wash|cleanser']}}
+- {q: "dry skin ke liye moisturizer 300 ke andar", lang: hi, case: budget, i: new_search, bs: 2, s: 2, c: beauty,
+   rel: {g: [beauty, toys_baby], t: ['moisturi[sz]|cream|lotion'], max: 300}}
+- {q: "philips beard trimmer", case: brand as maker, i: new_search, b: made_by_brand, s: 1, c: beauty,
+   rel: {g: [beauty, home_kitchen], brand: [philips], t: ['trimmer']}}
+- {q: "long lasting perfume for men under 1000", case: budget, i: new_search, bs: 2, s: 2, c: beauty,
+   rel: {g: [beauty], t: ['perfume|eau de|\bedp\b|\bedt\b|fragrance|deo|attar'], max: 1000}}
+- {q: "kajal jo phaile nahi", lang: hi, case: need, i: new_search, s: 2, c: beauty,
+   rel: {g: [beauty], t: ['kajal|kohl|eyeliner|eye liner']}}
+- {q: "hair dryer for my wife", case: gift wording, i: new_search, s: 1, c: beauty,
+   rel: {g: [beauty, home_kitchen], t: ['dryer']}}
+- {q: "vitamin c serum for glowing skin", case: concern, i: new_search, s: 2, c: beauty,
+   rel: {g: [beauty], t: ['serum', 'vitamin c|vit c|vit-c|vitamin-c']}}
+
+# ---------------------------------------------------------------- sports and fitness
+- {q: "yoga mat 6mm", case: thickness, i: new_search, s: 2, c: sports,
+   rel: {g: [sports, home_kitchen], t: ['mat', '6 ?mm']}}
+- {q: "cricket bat for leather ball", case: use implies a type, i: new_search, s: 2, c: sports,
+   rel: {g: [sports], t: ['\bbat\b', 'leather|english willow|kashmir willow']}}
+- {q: "dumbbells 5kg pair", case: weight and count, i: new_search, s: 2, c: sports,
+   rel: {g: [sports], t: ['dumbbell', '5 ?kg']}}
+- {q: "badminton racket for beginners", case: level, i: new_search, s: 2, c: sports,
+   rel: {g: [sports], t: ['racket|racquet']}}
+- {q: "yonex ka racket 1500 ke andar", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, bs: 2, s: 2, c: sports,
+   rel: {g: [sports], brand: [yonex], t: ['racket|racquet'], max: 1500}}
+- {q: "football size 5", case: size, i: new_search, s: 2, c: sports,
+   rel: {g: [sports], t: ['football|soccer ball']}}
+- {q: "gym gloves for men", case: plain search, i: new_search, s: 1, c: sports,
+   rel: {g: [sports], t: ['glove']}}
+- {q: "ghar pe workout ke liye resistance band", lang: hi, case: use, i: new_search, s: 2, c: sports,
+   rel: {g: [sports], t: ['resistance|band|tube']}}
+- {q: "skipping rope with counter", case: plain search, i: new_search, s: 2, c: sports,
+   rel: {g: [sports], t: ['skipping|jump rope|jumping rope']}}
+- {q: "cycle for a 10 year old", case: age, i: new_search, s: 2, c: sports,
+   rel: {g: [sports, toys_baby], t: ['cycle|bicycle|bike']}}
+- {q: "swimming goggles that don't fog", case: plain search, i: new_search, s: 2, c: sports,
+   rel: {g: [sports], t: ['goggle']}}
+- {q: "nivia jaisi football par sasti", lang: hi, case: brand as comparison, i: new_search, b: compared_against, bs: 1, s: 1, c: sports,
+   rel: {g: [sports], t: ['football|soccer ball'], tn: ['nivia']}}
+
+# ---------------------------------------------------------------- toys and baby
+- {q: "toys for a 3 year old", case: age, i: new_search, s: 1, c: toys_baby,
+   rel: {g: [toys_baby], t: ['toy|game|puzzle|block|set|kit|doll|car']}}
+- {q: "educational toys for toddlers", case: age band, i: new_search, s: 2, c: toys_baby,
+   rel: {g: [toys_baby], t: ['educational|learning|stem|puzzle|activity|montessori']}}
+- {q: "lego type building blocks", case: brand used as a type, i: new_search, b: compared_against, s: 1, c: toys_baby,
+   rel: {g: [toys_baby], t: ['block|building|brick'], tn: ['\blego\b']}}
+- {q: "diapers size M pack of 50", case: size and count, i: new_search, s: 2, c: toys_baby,
+   rel: {g: [toys_baby, beauty], t: ['diaper|pant', '\bm\b|medium']}}
+- {q: "newborn ke liye pampers diapers", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: toys_baby,
+   rel: {g: [toys_baby, beauty], brand: [pampers], t: ['diaper|pant']}}
+- {q: "remote control car for kids under 1000", case: budget, i: new_search, bs: 2, s: 2, c: toys_baby,
+   rel: {g: [toys_baby], t: ['remote|\brc\b', 'car|truck|jeep'], max: 1000}}
+- {q: "baby feeding bottle 250ml", case: capacity with a unit, i: new_search, s: 2, c: toys_baby,
+   rel: {g: [toys_baby], t: ['bottle|feeder']}}
+- {q: "barbie jaisi doll beti ke liye", lang: hi, case: brand as comparison, i: new_search, b: compared_against, s: 2, c: toys_baby,
+   rel: {g: [toys_baby], t: ['doll'], tn: ['barbie']}}
+- {q: "bada wala teddy bear", lang: hi, case: size word, i: new_search, s: 2, c: toys_baby,
+   rel: {g: [toys_baby, home_kitchen], t: ['teddy|soft toy|plush']}}
+- {q: "baby lotion for sensitive skin", case: concern, i: new_search, s: 2, c: toys_baby,
+   rel: {g: [toys_baby, beauty], t: ['lotion|cream']}}
+- {q: "jigsaw puzzles for a 6 year old", case: age, i: new_search, s: 2, c: toys_baby,
+   rel: {g: [toys_baby], t: ['puzzle']}}
+
+# ---------------------------------------------------------------- car and bike
+- {q: "seat cover for tvs ntorq", case: vehicle compatibility, i: new_search, s: 2, c: car_bike,
+   rel: {g: [car_bike], t: ['cover', 'ntorq']}}
+- {q: "ISI helmet full face", case: certification, i: new_search, s: 2, c: car_bike,
+   rel: {g: [car_bike, sports], t: ['helmet', 'full face|full-face']}}
+- {q: "bike cover for royal enfield", case: vehicle not maker, i: new_search, s: 2, c: car_bike,
+   rel: {g: [car_bike], t: ['cover', 'royal enfield|bullet|classic|enfield']}}
+- {q: "car phone holder", case: two category words, i: new_search, s: 1, c: car_bike,
+   rel: {g: [car_bike, mobiles], t: ['holder|mount|stand', 'car']}}
+- {q: "steelbird helmet under 1500", case: brand as maker, i: new_search, b: made_by_brand, bs: 2, s: 2, c: car_bike,
+   rel: {g: [car_bike, sports], brand: [steelbird], t: ['helmet'], max: 1500}}
+- {q: "activa ke liye seat cover", lang: hi, case: vehicle compatibility, i: new_search, s: 2, c: car_bike,
+   rel: {g: [car_bike], t: ['cover', 'activa|scooty|scooter']}}
+- {q: "portable vacuum cleaner for car", case: plain search, i: new_search, s: 2, c: car_bike,
+   rel: {g: [car_bike, home_kitchen], t: ['vacuum']}}
+- {q: "tyre inflator for car", case: plain search, i: new_search, s: 2, c: car_bike,
+   rel: {g: [car_bike], t: ['inflator|tyre pump|tire pump|air pump|compressor']}}
+- {q: "car perfume jo zyada strong na ho", lang: hi, case: need, i: new_search, s: 2, c: car_bike,
+   rel: {g: [car_bike, home_kitchen, beauty], t: ['perfume|freshener|fragrance']}}
+- {q: "waterproof mobile holder for bike", case: two category words, i: new_search, s: 2, c: car_bike,
+   rel: {g: [car_bike, mobiles, sports], t: ['holder|mount|stand', 'bike|motorcycle|cycle|scooter']}}
+- {q: "dashcam for car that records at night", case: plain search, i: new_search, s: 2, c: car_bike,
+   rel: {g: [car_bike, tv_cameras_wearables], t: ['dash ?cam|dashboard camera|car camera|car dvr']}}
+
+# ---------------------------------------------------------------- stationery and office
+- {q: "blue gel pens pack of 10", case: pack count, i: new_search, v: 1, s: 2, c: stationery,
+   rel: {g: [stationery, laptops_computers, home_kitchen, toys_baby], t: ['\bpens?\b'], tn: ['pen ?drive|stylus|tablet|pendant|pencil case']}}
+- {q: "A4 notebook 200 pages ruled", case: three small specs, i: new_search, s: 2, c: stationery,
+   rel: {g: [stationery, laptops_computers, home_kitchen, toys_baby], t: ['notebook|note book|diary|register|journal'],
+         tn: ['laptop|computer|stand|bag|sleeve|cover|skin|\bram\b|ssd|i3|i5|i7|ryzen|celeron|intel|keyboard|charger|battery|adapter']}}
+- {q: "doms colour pencils for kids", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: stationery,
+   rel: {g: [stationery, laptops_computers, home_kitchen, toys_baby], brand: [doms]}}
+- {q: "a4 sketch book for drawing", case: plain search, i: new_search, s: 2, c: stationery,
+   rel: {g: [stationery, laptops_computers, home_kitchen, toys_baby, books], t: ['sketch']}}
+- {q: "office ke liye permanent marker pens", lang: hi, case: plain search, i: new_search, s: 2, c: stationery,
+   rel: {g: [stationery, laptops_computers, home_kitchen, toys_baby, sports], t: ['marker'], tn: ['highlighter|cone|disc|agility']}}
+- {q: "sticky notes pack", case: pack count, i: new_search, s: 1, c: stationery,
+   rel: {g: [stationery, laptops_computers, home_kitchen], t: ['sticky|post-it|post it']}}
+- {q: "acrylic paint set for canvas painting", case: plain search, i: new_search, s: 2, c: stationery,
+   rel: {g: [stationery, laptops_computers, home_kitchen, toys_baby], t: ['acrylic', 'paint|colou?r']}}
+- {q: "faber castell ke crayons", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, s: 1, c: stationery,
+   rel: {g: [stationery, laptops_computers, home_kitchen, toys_baby], t: ['faber', 'crayon|colou?r|pastel']}}
+- {q: "whiteboard for home study, 2x3 feet", case: size, i: new_search, s: 2, c: stationery,
+   rel: {g: [stationery, laptops_computers, home_kitchen, toys_baby], t: ['white ?board|marker board']}}
+- {q: "calculator for accounts work", case: use, i: new_search, s: 2, c: stationery,
+   rel: {g: [stationery, laptops_computers, home_kitchen], t: ['calculator']}}
+
+# ---------------------------------------------------------------- books
+- {q: "money education books", case: subject words differ, i: new_search, s: 1, c: books,
+   rel: {g: [books], topics: 'financ|money|invest|wealth|budget'}}
+- {q: "atomic habits", case: known item, i: new_search, s: 3, c: books, absent: 1,
+   rel: {g: [books], topics: 'habit|self-help|self help|productiv|personal development'}}
+- {q: "books by lee child", case: author, i: new_search, s: 2, c: books,
+   rel: {g: [books], author: ['lee child']}}
+- {q: "books like rich dad poor dad", case: similar to a named item, i: similar_to, r: named_product, c: books,
+   rel: {g: [books], topics: 'financ|money|invest|wealth|entrepreneur|business'}}
+- {q: "UPSC polity book latest edition", case: exam name, i: new_search, s: 2, c: books, absent: 1,
+   rel: {g: [books], t: ['upsc|polity|ias|civil service|constitution|government']}}
+- {q: "hindi novels", case: book language, i: new_search, s: 2, c: books, absent: 1,
+   rel: {g: [books], t: ['hindi']}}
+- {q: "story books for a 5 year old", case: age, i: new_search, s: 2, c: books,
+   rel: {g: [books], topics: 'child|kid|picture book|bedtime|preschool|toddler|ages? [3-7]|early reader'}}
+- {q: "short books under 200 pages", case: number that is not a price, i: new_search, s: 2, c: books,
+   rel: {g: [books]}}
+- {q: "self help books under 300", case: budget on a group with few prices, i: new_search, bs: 2, s: 2, c: books, absent: 1,
+   note: "only one book in the catalog has a rupee price, so the budget cannot be met; rel is the fair answer without it",
+   rel: {g: [books], topics: 'self|habit|motivat|personal development|productiv|mindset|success'}}
+- {q: "stephen king ki koi horror novel", lang: hi, case: author, i: new_search, s: 2, c: books,
+   rel: {g: [books], author: ['stephen king']}}
+- {q: "harry potter ki saari books ka set", lang: hi, case: known item, i: new_search, s: 3, c: books,
+   rel: {g: [books], t: ['harry potter']}}
+- {q: "is it good for someone just starting out?", case: question about a product, i: product_question, r: one_shown_product, x: 1, c: books,
+   ctx: {has_results: true, last_query: "books on investing", focus_product: "The Little Book of Common Sense Investing", last_intent: new_search}}
+- {q: "diary of a wimpy kid books for my nephew", case: known series, i: new_search, s: 3, c: books,
+   rel: {g: [books], t: ['wimpy kid']}}
+- {q: "thriller novel jo ek baar me khatam kar du", lang: hi, case: genre, i: new_search, s: 1, c: books,
+   rel: {g: [books], topics: 'thrill|suspense|mystery|crime|detective'}}
+- {q: "kindle book on investing", case: format overlaps groups, i: new_search, s: 2, c: books,
+   rel: {g: [books, digital], topics: 'invest|stock|financ|money|wealth'}}
+
+# ---------------------------------------------------------------- grocery and gourmet
+- {q: "basmati rice 5kg", case: pack weight, i: new_search, s: 2, c: grocery,
+   rel: {g: [grocery], t: ['rice']}}
+- {q: "cheapest toor dal per kg", case: unit price, i: new_search, bs: 1, s: 1, c: grocery,
+   rel: {g: [grocery], t: ['dal|daal|lentil']}}
+- {q: "sugar free biscuits", case: diet claim, i: new_search, s: 2, c: grocery,
+   rel: {g: [grocery], t: ['biscuit|cookie|rusk|cracker'], diet: [sugar-free], soft: [diet]}}
+- {q: "snacks for diabetics", case: health need, i: new_search, s: 2, c: grocery,
+   rel: {g: [grocery], t: ['snack|namkeen|chips|bar|makhana|cookie|biscuit|mix|bites|nuts'], diet: [sugar-free], soft: [diet]}}
+- {q: "vegan protein powder", case: diet and type, i: new_search, s: 2, c: grocery,
+   rel: {g: [grocery, sports], t: ['protein'], diet: [vegan]}}
+- {q: "jain namkeen", case: india diet, i: new_search, s: 2, c: grocery,
+   rel: {g: [grocery], t: ['namkeen|bhujia|snack|mixture|sev|chips'], diet: [jain], soft: [diet]}}
+- {q: "green tea without sugar", case: negation, i: new_search, s: 2, c: grocery,
+   rel: {g: [grocery], t: ['green tea']}}
+- {q: "tata salt", case: known item, i: new_search, b: made_by_brand, s: 3, c: grocery, absent: 1,
+   rel: {g: [grocery], t: ['salt']}}
+- {q: "something healthy for breakfast", case: vague and judgemental, i: new_search, x: 1, s: 0, c: grocery,
+   rel: {g: [grocery], t: ['oats|muesli|granola|flakes|millet|poha|upma|cereal']}}
+- {q: "organic honey 500g under 400", case: three constraints, i: new_search, bs: 2, s: 2, c: grocery,
+   rel: {g: [grocery, home_kitchen], t: ['honey'], max: 400, diet: [organic], soft: [diet]}}
+- {q: "haldiram ki bhujia", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: grocery,
+   rel: {g: [grocery], brand: ["haldiram's"], t: ['bhujia|namkeen|sev']}}
+- {q: "masala chai patti aadha kilo", lang: hi, case: pack weight, i: new_search, s: 2, c: grocery,
+   rel: {g: [grocery], t: ['tea|chai']}}
+- {q: "crunchy peanut butter with high protein", case: diet and type, i: new_search, s: 2, c: grocery,
+   rel: {g: [grocery], t: ['peanut butter']}}
+- {q: "office me khane ke liye makhana", lang: hi, case: use, i: new_search, s: 2, c: grocery,
+   rel: {g: [grocery], t: ['makhana|fox ?nut|lotus seed']}}
+- {q: "diwali ke liye dry fruits gift box", lang: hi, case: occasion, i: new_search, s: 2, c: grocery,
+   rel: {g: [grocery], t: ['dry ?fruit|almond|cashew|pista|nuts|gift']}}
+- {q: "nescafe jaisi instant coffee kam daam wali", lang: hi, case: brand as comparison, i: new_search, b: compared_against, bs: 1, s: 2, c: grocery,
+   rel: {g: [grocery], t: ['coffee'], tn: ['nescaf']}}
+
+# ---------------------------------------------------------------- digital goods
+- {q: "amazon gift card 500", case: face value, i: new_search, b: made_by_brand, s: 2, c: digital,
+   rel: {g: [digital], t: ['amazon', 'gift|voucher|card']}}
+- {q: "antivirus 1 year 3 devices", case: licence length and device count, i: new_search, s: 2, c: digital,
+   rel: {g: [digital], t: ['antivirus|security|protection|anti-virus']}}
+- {q: "MS Office for Mac", case: platform, i: new_search, b: made_by_brand, s: 2, c: digital,
+   rel: {g: [digital, laptops_computers], t: ['office|microsoft 365']}}
+- {q: "PS5 game codes", case: platform and delivery, i: new_search, s: 2, c: digital,
+   rel: {g: [digital, tv_cameras_wearables, laptops_computers], t: ['ps5|playstation']}}
+- {q: "free software", case: nothing is free, i: new_search, s: 1, c: digital,
+   rel: {g: [digital]}}
+- {q: "quick heal total security for 1 user", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: digital,
+   rel: {g: [digital], brand: [quick heal]}}
+- {q: "kaspersky jaisa koi sasta antivirus", lang: hi, case: brand as comparison, i: new_search, b: compared_against, bs: 1, s: 1, c: digital,
+   rel: {g: [digital], t: ['antivirus|security|protection|anti-virus'], tn: ['kaspersky']}}
+- {q: "windows 11 pro license", case: platform, i: new_search, s: 2, c: digital,
+   rel: {g: [digital, laptops_computers], t: ['windows']}}
+- {q: "tanishq ka 2000 wala gift card", lang: hi, case: face value, i: new_search, b: made_by_brand, s: 2, c: digital,
+   rel: {g: [digital, jewellery], t: ['tanishq']}}
+- {q: "laptop ke liye 2 saal ka antivirus", lang: hi, case: licence length, i: new_search, s: 2, c: digital,
+   rel: {g: [digital], t: ['antivirus|security|protection|anti-virus']}}
+- {q: "billing software for a small shop", case: use, i: new_search, s: 2, c: digital,
+   rel: {g: [digital], t: ['vyapar|tally|account|billing|gst|invoice']}}

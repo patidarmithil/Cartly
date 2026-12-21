@@ -1,0 +1,228 @@
+# Category profiles, version 1 (Phase 2, step 2.9).
+#
+# One block per group. The code is the same for every group; the profile is what changes.
+# Field meanings are in docs/11-query-cases-by-category.md. Weights are image / text / keyword
+# starting values, tuned in Phase 8. Nothing here has been measured yet.
+#
+#   image_role       visual, supporting or minimal. Minimal means the image list never runs
+#   weights          fusion weights; they sum to 1
+#
+# Field names in attrs, slots and hard_by_default are the exact keys of catalog.parquet (a column or a key of
+# its attrs JSON), units included: capacity_litres, volume_ml, pack_weight_g, size_uk, licence_years.
+# scripts/catalog/s38_profile_check.py checks that each one is filled.
+#   attrs            category attributes that exist as filters (filled in Phase 3)
+#   slots            extra things the rule parser looks for in this group
+#   hard_by_default  stated constraints that are never relaxed silently
+#   rank             small changes to ranking and variety
+#   chips            clarifying chips for a vague query
+#   note_style       one line added to Qwen's task prompt
+#
+# Budget and category are hard in every group and are not repeated below.
+# Measured facts per group (sub-categories, price bands, common brands) are in category_stats.json,
+# written by scripts/catalog/s29_profiles.py.
+
+version: 1
+
+defaults:
+  hard_by_default: [price, category]
+  rank: {quality: 1.0, popularity: 1.0, value: 1.0, imageless_penalty: 0.0, max_per_brand: 3}
+
+profiles:
+  womens_clothing:
+    name: "Women's clothing"
+    image_role: visual
+    weights: {img: 0.50, txt: 0.30, sparse: 0.20}
+    attrs: [type, fabric, fit, sleeve, length, occasion, pattern]
+    slots: [size, set]
+    hard_by_default: [gender]
+    rank: {imageless_penalty: 0.15}
+    chips: [occasion, budget, fabric]
+    note_style: "Say how the picks differ in look, fabric and price. Say nothing about fit on the user's body."
+
+  mens_clothing:
+    name: "Men's clothing"
+    image_role: visual
+    weights: {img: 0.50, txt: 0.30, sparse: 0.20}
+    attrs: [type, fabric, fit, sleeve, occasion, pattern]
+    slots: [size, waist, pack_count]
+    hard_by_default: [gender]
+    rank: {imageless_penalty: 0.15}
+    chips: [fit, budget, occasion]
+    note_style: "Say how the picks differ in look, fabric and price. Say nothing about fit on the user's body."
+
+  footwear:
+    name: "Footwear"
+    image_role: visual
+    weights: {img: 0.40, txt: 0.40, sparse: 0.20}
+    attrs: [type, use, closure, sole, size_uk]
+    slots: [size]
+    hard_by_default: [gender, use]
+    rank: {imageless_penalty: 0.15}
+    chips: [use, gender, size]
+    note_style: "Say what each pair is built for and how they differ in price. Give no medical advice about feet. Tell the user sizes are checked on Amazon."
+
+  bags_watches_accessories:
+    name: "Bags, watches, accessories"
+    image_role: visual
+    weights: {img: 0.45, txt: 0.35, sparse: 0.20}
+    attrs: [type, material, capacity_litres, dial, strap]
+    slots: [laptop_inches, capacity_litres]
+    hard_by_default: [type]
+    rank: {imageless_penalty: 0.15}
+    chips: [type, gender, budget]
+    note_style: "Say how the picks differ in material, size and price. Do not give advice about face shape or styling."
+
+  jewellery:
+    name: "Jewellery"
+    image_role: visual
+    weights: {img: 0.55, txt: 0.25, sparse: 0.20}
+    attrs: [type, base_metal, plating, stone, style]
+    slots: []
+    hard_by_default: [type]
+    rank: {imageless_penalty: 0.15}
+    chips: [type, style, occasion]
+    note_style: "Describe the style and plating as the listing states them. Never imply solid gold or real stones unless the title says so."
+
+  mobiles:
+    name: "Mobiles and accessories"
+    image_role: supporting
+    weights: {img: 0.10, txt: 0.40, sparse: 0.50}
+    attrs: [type, ram_gb, storage_gb, battery_mah, camera_mp, has_5g, fits_model]
+    slots: [ram_gb, storage_gb, battery_mah, fits_model]
+    hard_by_default: [type, fits_model]
+    rank: {device_before_accessory: true}
+    chips: [budget, brand, main_use]
+    note_style: "State the spec trade-off between the top picks. Use only specs present in FACTS. For an accessory, say which phone model it fits."
+
+  laptops_computers:
+    name: "Laptops and computers"
+    image_role: supporting
+    weights: {img: 0.10, txt: 0.40, sparse: 0.50}
+    attrs: [type, processor, ram_gb, storage_gb, storage_type, screen_inches, gpu, weight_class]
+    slots: [ram_gb, storage_gb, screen_inches, processor]
+    hard_by_default: [type]
+    rank: {device_before_accessory: true}
+    chips: [use, budget, screen_size]
+    note_style: "State the spec trade-off between the top picks. Use only specs present in FACTS."
+
+  audio:
+    name: "Audio"
+    image_role: supporting
+    weights: {img: 0.15, txt: 0.45, sparse: 0.40}
+    attrs: [form, wireless, noise_cancelling, battery_hours]
+    slots: [battery_hours]
+    hard_by_default: [form]
+    rank: {}
+    chips: [form, budget, use]
+    note_style: "Say how the picks differ in form, battery life and price. Do not claim sound quality that FACTS does not state."
+
+  tv_cameras_wearables:
+    name: "TVs, cameras, wearables"
+    image_role: supporting
+    weights: {img: 0.10, txt: 0.40, sparse: 0.50}
+    attrs: [type, screen_inches, resolution, panel, smart_os]
+    slots: [screen_inches, megapixels]
+    hard_by_default: [type, screen_inches]
+    rank: {device_before_accessory: true}
+    chips: [size, budget, room]
+    note_style: "State the spec trade-off between the top picks. Use only specs present in FACTS."
+
+  home_kitchen:
+    name: "Home and kitchen"
+    image_role: supporting
+    weights: {img: 0.25, txt: 0.45, sparse: 0.30}
+    attrs: [type, capacity_litres, wattage, material, size]
+    slots: [capacity_litres, wattage, size]
+    hard_by_default: [type, capacity_litres]
+    rank: {}
+    chips: [room, type, budget]
+    note_style: "Say how the picks differ in capacity, material and price. Make no safety claims."
+
+  beauty:
+    name: "Beauty and personal care"
+    image_role: supporting
+    weights: {img: 0.15, txt: 0.55, sparse: 0.30}
+    attrs: [type, skin_or_hair_type, concern, key_ingredient, volume_ml]
+    slots: [volume_ml, pack_count]
+    hard_by_default: [type]
+    rank: {}
+    chips: [concern, skin_type, budget]
+    note_style: "Say what each product states it is for. Never say it will work, and say nothing medical."
+
+  sports:
+    name: "Sports and fitness"
+    image_role: supporting
+    weights: {img: 0.25, txt: 0.45, sparse: 0.30}
+    attrs: [sport, level, size, material]
+    slots: [weight_kg, thickness_mm, size]
+    hard_by_default: [sport, weight_kg, thickness_mm]
+    rank: {}
+    chips: [sport, level, budget]
+    note_style: "Say which sport and level each pick suits and how they differ in price. Give no injury or training advice."
+
+  toys_baby:
+    name: "Toys and baby"
+    image_role: supporting
+    weights: {img: 0.25, txt: 0.50, sparse: 0.25}
+    attrs: [age_range, type, skill, battery_needed]
+    slots: [age, size, pack_count]
+    hard_by_default: [age]
+    rank: {}
+    chips: [age, type, budget]
+    note_style: "Say which age each pick is for and what it does. Make no safety or development claims beyond the listing."
+
+  car_bike:
+    name: "Car and bike accessories"
+    image_role: supporting
+    weights: {img: 0.15, txt: 0.40, sparse: 0.45}
+    attrs: [type, fits_vehicle, material, certification]
+    slots: [fits_vehicle]
+    hard_by_default: [type, fits_vehicle]
+    rank: {}
+    chips: [vehicle, type]
+    note_style: "Say which vehicle each pick fits and how they differ. State a certification only if FACTS has it."
+
+  stationery:
+    name: "Stationery and office"
+    image_role: supporting
+    weights: {img: 0.20, txt: 0.40, sparse: 0.40}
+    attrs: [type, pack_count, size, color]
+    slots: [pack_count, size]
+    hard_by_default: [type]
+    rank: {show_unit_price: true}
+    chips: [type, pack_size]
+    note_style: "Say how the picks differ in pack size and price per piece."
+
+  books:
+    name: "Books"
+    image_role: minimal
+    weights: {img: 0.0, txt: 0.60, sparse: 0.40}
+    attrs: [author, genre, topics, audience, language, format, pages, year]
+    slots: [author, class, board, exam, language, format, pages]
+    hard_by_default: [author, language, exam]
+    rank: {collapse_formats: true, known_item_first: true}
+    chips: [topic, level, language]
+    price: none
+    note_style: "Say who each book is for and at what level. Give no plot details and no claims about the content beyond the description. Books have no listed price here; say the price is on Amazon."
+
+  grocery:
+    name: "Grocery and gourmet"
+    image_role: minimal
+    weights: {img: 0.0, txt: 0.50, sparse: 0.50}
+    attrs: [type, pack_weight_g, pack_count, unit_price, diet, veg_mark, flavour]
+    slots: [pack_weight_g, pack_count, diet]
+    hard_by_default: [pack_weight_g, diet]
+    rank: {show_unit_price: true, collapse_pack_sizes: true}
+    chips: [diet, pack_size, brand]
+    note_style: "State pack size and price per unit. Never say a food is healthy, safe or suitable for a condition."
+
+  digital:
+    name: "Digital goods"
+    image_role: minimal
+    weights: {img: 0.0, txt: 0.40, sparse: 0.60}
+    attrs: [type, platform, licence_years, devices, face_value, delivery]
+    slots: [licence_years, devices, face_value, platform]
+    hard_by_default: [platform, licence_years, devices, face_value]
+    rank: {}
+    chips: [platform, length, value]
+    note_style: "State the platform, licence length and what is delivered. Never say a code will work in the user's region."

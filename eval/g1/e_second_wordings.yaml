@@ -1,0 +1,173 @@
+# G1 part E: a second wording for every docs/11 case that parts A-D cover only once, plus more logo-or-print
+# and strict-budget turns, which the first four parts had too few of.
+# Hand-written for Phase 5 step 5.3. Never used for training. Format: see eval/g1.py.
+
+# ---------------------------------------------------------------- shared and cross-category cases
+- {q: "top rated neckband below 1500", case: best or top, i: new_search, x: 1, bs: 2, s: 2, c: audio,
+   rel: {g: [audio], t: ['neckband'], max: 1500}}
+- {q: "kurti aur uske saath matching leggings", lang: hi, case: two things at once, i: new_search, s: 1, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['kurti|kurta|legging']}}
+- {q: "watch 1500", case: number without a unit, i: new_search, bs: 1, s: 1, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories, beauty, tv_cameras_wearables], t: ['watch'], max: 2000}}
+- {q: "rakhi gifts for my brother under 800", case: occasion shopping, i: new_search, bs: 2, s: 0, c: unclear}
+- {q: "kindle ya physical book, padhai ke liye kya better hai?", lang: hi, case: comparison across groups, i: compare, x: 1, c: books}
+- {q: "here's the cover, find this novel", case: image on a minimal group, i: similar_to, r: uploaded_image, c: books,
+   ctx: {has_image: true}}
+- {q: "novels under 300", case: budget on a group with few prices, i: new_search, bs: 2, s: 2, c: books, absent: 1,
+   note: "books carry almost no rupee prices in the catalog; rel is the fair answer without the budget",
+   rel: {g: [books], topics: 'fiction|novel|thrill|romance|fantasy|mystery'}}
+- {q: "can my 2 year old safely play with this?", case: medical question, i: product_question, r: one_shown_product, c: toys_baby,
+   ctx: {has_results: true, last_query: "building blocks", focus_product: "Funskool Giggles Nest of Cups", last_intent: new_search}}
+- {q: "sabse sasta 32gb pendrive", lang: hi, case: cheapest, i: new_search, bs: 1, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers, tv_cameras_wearables, mobiles], t: ['pen ?drive|flash drive|usb drive|usb flash', '32']}}
+- {q: "samsung s24 ultra", case: not in the catalog, i: new_search, b: made_by_brand, s: 3, c: mobiles, absent: 1,
+   rel: {g: [mobiles], brand: [samsung], t: ['galaxy|phone|5g'],
+         tn: ['\b(case|cover|guard|cable|holder|stand|tripod|tempered glass|protector|skin|adapter|earphones?|stylus|mount|ring holder|pouch|strap|armband|selfie|cooler|power ?bank|battery (pack|case|replacement))\b|\bcharger\b(?! ?(in|incl))']}}
+
+# ---------------------------------------------------------------- strict budgets
+- {q: "school bag, strictly under 700", case: budget, i: new_search, bs: 3, s: 2, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories, toys_baby], t: ['school|backpack|bag'], max: 700}}
+- {q: "smartwatch, budget 2500 max, can't go even a little above", case: budget, i: new_search, bs: 3, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables, bags_watches_accessories, mobiles], t: ['smart ?watch'], max: 2500, tn: ['strap|band for|case|cover|protector|guard|charger']}}
+- {q: "bedsheet chahiye par 800 se ek paisa upar nahi", lang: hi, case: budget, i: new_search, bs: 3, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['bed ?sheet'], max: 800}}
+- {q: "mere paas sirf 1200 hain, usi me earbuds", lang: hi, case: budget, i: new_search, bs: 3, s: 2, c: audio,
+   rel: {g: [audio], t: ['earbud|tws|buds|in-ear|in ear'], max: 1200}}
+- {q: "keep it below 500, that's my hard limit", case: budget, i: refine, bs: 3, s: 2, c: jewellery,
+   ctx: {has_results: true, last_query: "silver earrings", last_intent: new_search},
+   rel: {g: [jewellery], t: ['earring|jhumk|stud|hoop'], max: 500}}
+- {q: "lehenga 3000 ke upar bilkul mat dikhana", lang: hi, case: budget, i: new_search, bs: 3, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['lehenga'], max: 3000}}
+
+# ---------------------------------------------------------------- logo, print or character on the item
+- {q: "spiderman print t-shirt for my son", case: logo print, i: new_search, b: logo_or_print_on_item, v: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing, toys_baby, womens_clothing], t: ['t-?shirt|\btee'], logo: [spiderman, marvel, avengers], soft: [logo]}}
+- {q: "cap with adidas logo", case: logo print, i: new_search, b: logo_or_print_on_item, v: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing, sports, bags_watches_accessories, womens_clothing], t: ['\bcap\b'], logo: [adidas], soft: [logo]}}
+- {q: "mickey mouse wali bedsheet bachchon ke room ke liye", lang: hi, case: logo print, i: new_search, b: logo_or_print_on_item, v: 1, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen, toys_baby], t: ['bed ?sheet|bedding|bed cover'], logo: [mickey mouse, disney], soft: [logo]}}
+- {q: "ferrari logo wala hoodie", lang: hi, case: logo print, i: new_search, b: logo_or_print_on_item, v: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing, womens_clothing, sports], t: ['hoodie|sweatshirt'], logo: [ferrari], soft: [logo]}}
+- {q: "harry potter themed coffee mug", case: logo print, i: new_search, b: logo_or_print_on_item, v: 1, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['mug']}}
+- {q: "phone cover with batman design", case: logo print, i: new_search, b: logo_or_print_on_item, v: 1, s: 2, c: mobiles,
+   rel: {g: [mobiles], t: ['case|cover']}}
+- {q: "real madrid jersey", case: logo print, i: new_search, b: logo_or_print_on_item, v: 1, s: 2, c: sports,
+   rel: {g: [sports, mens_clothing], t: ['jersey|t-?shirt']}}
+
+# ---------------------------------------------------------------- women's and men's clothing
+- {q: "kurti like deepika wears in airport looks", case: celebrity reference, i: new_search, v: 1, s: 1, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['kurti|kurta']}}
+- {q: "salwar suit dupatte ke saath", lang: hi, case: set, i: new_search, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['suit|salwar|kurta', 'dupatta']}}
+- {q: "baggy fit jeans for women", case: fit, i: new_search, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['jean']}}
+- {q: "t-shirt jispe car ki photo bani ho", lang: hi, case: print subject, i: new_search, v: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['t-?shirt|\btee'], pattern: [graphic, printed], soft: [pattern]}}
+- {q: "striped shirt half sleeve", case: pattern, i: new_search, v: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['shirt'], tn: ['t-?shirt'], pattern: [striped]}}
+- {q: "eid ke liye pathani suit", lang: hi, case: festival occasion, i: new_search, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['pathani|kurta']}}
+
+# ---------------------------------------------------------------- footwear, bags, jewellery
+- {q: "black suede loafers slip-on for men", case: four attributes, i: new_search, v: 1, s: 2, c: footwear,
+   rel: {g: [footwear], t: ['loafer|moccasin|slip'], color: [black], soft: [color]}}
+- {q: "ladies watch jiska dial white ho", lang: hi, case: dial colour, i: new_search, v: 1, s: 2, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories, beauty], t: ['watch'], tn: ['smart'], gender: women, soft: [gender]}}
+- {q: "which frame is good for a long face?", case: advice the catalog cannot ground, i: new_search, x: 1, s: 1, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories], t: ['sunglass|frame|spectacle|eyeglass']}}
+- {q: "simple sa pendant roz ke liye", lang: hi, case: look word, i: new_search, v: 1, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['pendant|chain|necklace']}}
+
+# ---------------------------------------------------------------- mobiles, laptops, audio, TVs
+- {q: "gaming phone under 25000 with the best processor", case: ranking wish, i: new_search, x: 1, bs: 2, s: 2, c: mobiles,
+   rel: {g: [mobiles], t: ['phone|5g|smartphone'], max: 25000,
+         tn: ['\b(case|cover|guard|cable|holder|stand|tripod|tempered glass|protector|skin|adapter|earphones?|stylus|mount|ring holder|pouch|strap|armband|selfie|cooler|power ?bank|battery (pack|case|replacement))\b|\bcharger\b(?! ?(in|incl))|\btrigger\b']}}
+- {q: "6gb 128gb 6000mah phone", case: pure specs, i: new_search, s: 2, c: mobiles,
+   rel: {g: [mobiles], t: ['6 ?gb', '128 ?gb'],
+         tn: ['\b(case|cover|guard|cable|holder|stand|tripod|tempered glass|protector|skin|adapter|earphones?|stylus|mount|ring holder|pouch|strap|armband|selfie|cooler|power ?bank|battery (pack|case|replacement))\b|\bcharger\b(?! ?(in|incl))']}}
+- {q: "oneplus nord ke liye fast charger", lang: hi, case: compatibility, i: new_search, s: 2, c: mobiles,
+   rel: {g: [mobiles, laptops_computers, tv_cameras_wearables], t: ['charger|adapter|charging']}}
+- {q: "video editing ke liye laptop 80000 tak", lang: hi, case: use mapped to specs, i: new_search, bs: 2, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['laptop|notebook|thinkpad|vivobook|ideapad|inspiron|pavilion|macbook|zenbook|legion|tuf|omen|nitro'], max: 80000,
+         tn: ['bag|sleeve|stand|charger|adapter|skin|keyboard|cooling|cooler|battery|protector|table|desk|cover|case|mouse|cable|hub|dock|lock|screen guard|replacement|sticker|tray|fan']}}
+- {q: "ryzen 5 5500u 8gb laptop", case: model tokens, i: new_search, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['ryzen 5', '8 ?gb'], tn: ['bag|sleeve|stand|charger|adapter|skin|keyboard|cooling|cooler|battery|protector|cover|case']}}
+- {q: "patla aur halka laptop college ke liye", lang: hi, case: relative word, i: new_search, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['laptop|notebook|thinkpad|vivobook|ideapad|inspiron|pavilion|macbook|chromebook'],
+         tn: ['bag|sleeve|stand|charger|adapter|skin|keyboard|cooling|cooler|battery|protector|table|desk|cover|case|mouse|cable|hub|dock']}}
+- {q: "keyboard with rgb backlight and wrist rest", case: sub-attribute, i: new_search, s: 2, c: laptops_computers,
+   rel: {g: [laptops_computers], t: ['keyboard']}}
+- {q: "kya i3 processor office kaam ke liye kaafi hai?", lang: hi, case: general question, i: product_question, x: 1, c: laptops_computers}
+- {q: "tws with enc for calls under 1500", case: acronym, i: new_search, bs: 2, s: 2, c: audio,
+   rel: {g: [audio], t: ['earbud|tws|buds|in-ear|in ear'], max: 1500}}
+- {q: "speaker jiski awaaz sach me achhi ho", lang: hi, case: quality judged in reviews, i: new_search, s: 1, c: audio,
+   rel: {g: [audio], t: ['speaker|soundbar']}}
+- {q: "tv for a big hall, sit far from it", case: room not a size, i: new_search, s: 2, c: tv_cameras_wearables,
+   rel: {g: [tv_cameras_wearables], t: ['\btv\b|television'],
+         tn: ['mount|stand|remote|cover|bracket|cable|stabilizer|stabiliser|trolley|table|cabinet|unit|box|antenna']}}
+
+# ---------------------------------------------------------------- home, beauty, sports, toys
+- {q: "double bed ke liye bedsheet queen size", lang: hi, case: size as a word, i: new_search, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['bed ?sheet', 'queen|double']}}
+- {q: "aesthetic table lamp for my room", case: visual inside a supporting group, i: new_search, v: 1, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['lamp']}}
+- {q: "kadai jo gas aur induction dono pe chale", lang: hi, case: compatibility flag, i: new_search, s: 2, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['kadai|kadhai|wok|pan', 'induction']}}
+- {q: "organisers for my wardrobe", case: broad, i: new_search, s: 1, c: home_kitchen,
+   rel: {g: [home_kitchen], t: ['organi[sz]er|storage|box|bag']}}
+- {q: "spf 30 sunscreen for dry skin", case: skin type and a number, i: new_search, s: 2, c: beauty,
+   rel: {g: [beauty, toys_baby], t: ['sunscreen|sun screen|sunblock|spf', '30']}}
+- {q: "sulphate free shampoo", case: free-from claim, i: new_search, s: 2, c: beauty,
+   rel: {g: [beauty, toys_baby], t: ['shampoo', 'sulph|sulf']}}
+- {q: "red lipstick jo saree pe acchi lage", lang: hi, case: shade is visual, i: new_search, v: 1, s: 2, c: beauty,
+   rel: {g: [beauty], t: ['lipstick|lip colou?r|lip crayon'], color: [red], soft: [color]}}
+- {q: "thick exercise mat for knees, 10mm", case: thickness, i: new_search, s: 2, c: sports,
+   rel: {g: [sports, home_kitchen], t: ['mat', '10 ?mm']}}
+- {q: "tennis ball cricket ke liye bat", lang: hi, case: use implies a type, i: new_search, s: 2, c: sports,
+   rel: {g: [sports], t: ['\bbat\b']}}
+- {q: "kettlebell 8 kg", case: weight and count, i: new_search, s: 2, c: sports,
+   rel: {g: [sports], t: ['kettle ?bell']}}
+- {q: "professional level football boots", case: level, i: new_search, s: 2, c: footwear,
+   rel: {g: [footwear, sports], t: ['football|stud|boot']}}
+- {q: "1 saal ke bachche ke liye khilone", lang: hi, case: age band, i: new_search, s: 1, c: toys_baby,
+   rel: {g: [toys_baby], t: ['toy|rattle|teether|activity|musical|push|stack']}}
+- {q: "hot wheels jaisi diecast cars", lang: hi, case: brand used as a type, i: new_search, b: compared_against, s: 2, c: toys_baby,
+   rel: {g: [toys_baby], t: ['car|vehicle'], tn: ['hot wheels']}}
+- {q: "baby wipes pack of 4", case: size and count, i: new_search, s: 2, c: toys_baby,
+   rel: {g: [toys_baby, beauty], t: ['wipe']}}
+
+# ---------------------------------------------------------------- car and bike, stationery
+- {q: "half face helmet with BIS mark", case: certification, i: new_search, s: 2, c: car_bike,
+   rel: {g: [car_bike, sports], t: ['helmet']}}
+- {q: "yamaha r15 ke liye bike cover", lang: hi, case: vehicle not maker, i: new_search, s: 2, c: car_bike,
+   rel: {g: [car_bike], t: ['cover']}}
+- {q: "spiral notebook a5 single line 160 pages", case: three small specs, i: new_search, s: 2, c: stationery,
+   rel: {g: [stationery, laptops_computers, home_kitchen, toys_baby], t: ['notebook|note book|diary|register|journal'],
+         tn: ['laptop|computer|stand|bag|sleeve|cover|skin|\bram\b|ssd|i3|i5|i7|ryzen|celeron|intel|keyboard|charger|battery|adapter']}}
+
+# ---------------------------------------------------------------- books
+- {q: "books that teach how to manage personal finances", case: subject words differ, i: new_search, s: 1, c: books,
+   rel: {g: [books], topics: 'financ|money|invest|wealth|budget'}}
+- {q: "neet biology ki best book", lang: hi, case: exam name, i: new_search, x: 1, s: 2, c: books, absent: 1,
+   rel: {g: [books], topics: 'biology|science|medical|exam|test prep'}}
+- {q: "marathi kadambari", lang: hi, case: book language, i: new_search, s: 2, c: books, absent: 1,
+   rel: {g: [books], topics: 'fiction|novel'}}
+- {q: "a novel i can finish in one sitting, about 150 pages", case: number that is not a price, i: new_search, s: 2, c: books,
+   rel: {g: [books], topics: 'fiction|novel|thrill|romance|fantasy|mystery'}}
+
+# ---------------------------------------------------------------- grocery and digital
+- {q: "sabse sasta atta per kg", lang: hi, case: unit price, i: new_search, bs: 1, s: 1, c: grocery,
+   rel: {g: [grocery], t: ['atta|flour']}}
+- {q: "kuch meetha jo sugar patients kha sake", lang: hi, case: health need, i: new_search, s: 1, c: grocery,
+   rel: {g: [grocery], diet: [sugar-free, no added sugar]}}
+- {q: "pyaaz lahsun ke bina wala masala", lang: hi, case: india diet, i: new_search, s: 2, c: grocery,
+   rel: {g: [grocery], t: ['masala|spice']}}
+- {q: "what's the healthiest snack you have?", case: vague and judgemental, i: new_search, x: 1, s: 1, c: grocery,
+   rel: {g: [grocery], t: ['snack|namkeen|chips|bar|makhana|cookie|biscuit|mix|bites|nuts|seeds']}}
+- {q: "norton 360 for 5 devices 1 year", case: licence length and device count, i: new_search, b: made_by_brand, s: 2, c: digital,
+   rel: {g: [digital], brand: [norton]}}
+- {q: "xbox game pass ka code", lang: hi, case: platform and delivery, i: new_search, s: 2, c: digital,
+   rel: {g: [digital, tv_cameras_wearables, laptops_computers], t: ['xbox|game pass']}}
+- {q: "koi free antivirus hai kya?", lang: hi, case: nothing is free, i: new_search, s: 1, c: digital,
+   rel: {g: [digital], t: ['antivirus|security|protection|anti-virus']}}

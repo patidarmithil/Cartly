@@ -1,0 +1,103 @@
+# Retrieval and ranking settings (docs/04-retrieval-ranking.md). Hand-set starting values; Phase 8 tunes them.
+
+lists:
+  per_list_limit: 100     # candidates fetched from each of txt, img, kw
+  fused_limit: 60         # kept after fusion
+  shown: 12               # cards returned
+  hnsw_ef: 128
+  rescore: true           # int8 search, full-precision rescoring
+  oversampling: 2.0
+
+fusion:
+  rrf_k: 60
+
+# Fusion weight presets by query type. The category profile sets the starting preset.
+presets:
+  visual:     {img: 0.50, txt: 0.30, sparse: 0.20}
+  spec:       {img: 0.10, txt: 0.40, sparse: 0.50}
+  use_case:   {img: 0.20, txt: 0.60, sparse: 0.20}
+  text_only:  {img: 0.00, txt: 0.60, sparse: 0.40}
+  known_item: {img: 0.00, txt: 0.30, sparse: 0.70}
+  default:    {img: 0.30, txt: 0.45, sparse: 0.25}
+
+ranker:
+  # Tuned in Phase 8.2 (eval/tune_ranker.py, eval/tune_ranker.md); the hand-set values were 0.45 / 0.20 / 0.12 /
+  # 0.08 / 0.08. G1 held-out half nDCG@10 0.811 -> 0.814, G2 nDCG@10 0.726 -> 0.732, Constraints@10 not lower.
+  weights:
+    relevance: 0.48
+    attribute_match: 0.29
+    quality: 0.095
+    popularity: 0.015
+    price_fit: 0.05
+    preference: 0.07
+  penalties:
+    missing_image: 0.05        # visual groups only; the profile's imageless_penalty scales it
+    near_duplicate: 0.05
+    generated_only_text: 0.02
+    accessory_for_device: 0.25   # profiles with device_before_accessory: a bag or charger when a laptop was asked (Phase 8)
+  price_fit:
+    over_budget_falloff: 0.15  # price_fit reaches 0 at 15% over budget
+    sweet_spot_low: 0.60       # 60-100% of budget scores 1.0, cheaper falls off gently
+    no_price: 0.5              # neutral when the product has no price and no budget is stated
+  books: {popularity_weight: 0.14, max_per_author: 2}
+  grocery: {max_per_brand: 2}
+  known_item: {max_words: 5, ratio: 1.5}   # short query whose top keyword score beats the next by this ratio
+
+variety:
+  max_per_brand: 3
+  near_duplicate_cosine: 0.97   # image vectors this close count as the same product shot
+
+# Device asks (Phase 8): when the text names a device and no accessory, these category_l2 values are kept out at
+# retrieval, together with the soft filters, so they are relaxed with them (backend/app/retrieve/search.py
+# accessory_exclusion). Measured on G1 and G2 in Phase 8.6.
+device_asks:
+  phone:
+    group: mobiles
+    words: [phone, smartphone, mobile, iphone, galaxy, redmi, realme, oneplus, vivo, oppo, poco, iqoo, pixel]
+    exclude_l2: [Cases & Covers, Screen Guards, Power Banks, Mobile Accessories, Phone Armbands, Camera Cases & Bags,
+                 Car Electronics, Computer Accessories]
+  laptop:
+    group: laptops_computers
+    words: [laptop, macbook, chromebook, ultrabook]   # not "notebook": stationery
+    exclude_l2: [Computer Accessories, Memory Cards, Networking Devices, Printers, Components, Mice,
+                 External Devices & Data Storage, Monitors]
+  tv:
+    group: tv_cameras_wearables
+    words: [tv, television, smarttv]
+    exclude_l2: [TV Accessories, Camera Accessories, Tripod Accessories, Camera Cleaning, Flash Accessories,
+                 Digital Camera Accessories, Video Camera Accessories, Security Cameras, Cameras]
+
+relaxation:
+  min_results: 6
+  budget_raise: 0.15
+
+fetch:
+  # Payloads and img vectors for the fused candidates from an in-process cache (catalog.parquet + vec_img.npy,
+  # loaded once) instead of Qdrant. Measured in Phase 4; see eval/ablation_g2.md.
+  payload_cache: true
+
+# Where the rule parser's values go in the plan (backend/app/understand/planner.py). Measured on G2 with the ranker
+# on (eval/rules_filters_g2.py --rank, Phase 5.1): as filters, colour, pattern, gender and category cost recall
+# (Recall@50 0.928, nDCG@10 0.719); as ranking boosts they keep it (0.965, 0.763) and still lift Constraints@10
+# from 0.498 to 0.723. Brand, author, diet, budget and exclusions always filter. Phase 5.8 re-checks on G1.
+# How Laya's answers change the rule plan (backend/app/understand/router.py apply_laya; ablation row 7). Each
+# switch turns one change off for the ablation in step 5.8.
+laya_plan:
+  brand_role: true          # made_by -> hard brand, logo -> logo boost, compared -> exclude, no_brand -> drop
+  # Off since step 5.8: on G1 row 7 scores nDCG@10 0.800 without it and 0.787 with it (the profile weights are
+  # already visual where it matters). Kept switchable for Phase 8.
+  visual_intent: false      # image weight = base + visual_gain * (p - 0.5) * 2, clipped to [0, visual_max]
+  visual_gain: 0.25
+  visual_max: 0.60
+  budget_strictness: true   # 0 drops a guessed budget, 1 makes it a preference, 3 never relaxes it
+  category_l1: true         # when the parser found no group: add Laya's group the way `understand.category` says
+  cheaper_share: 0.80       # refine "cheaper" with no number: max price = this share of the shown median
+  books_budget: ignore      # ignore | apply. Only one book has a ₹ price (your call 2026-10-18; see progress.md)
+
+understand:
+  category: boost   # boost | filter
+  # look is a soft filter since step 5.8: on G1 row 8 it gives the best nDCG@10 (0.805 against 0.803 as a boost;
+  # category or all three as filters 0.764), keeps G1 zero results at 0% and G2 Recall@50 at 0.930 (>= 0.85),
+  # and lifts G2 Constraints@10 from 0.748 to 0.803; G2 nDCG@10 falls from 0.752 to 0.731.
+  look: filter      # colour and pattern: boost | filter (soft filters, relaxed when results run short)
+  gender: boost     # boost | filter (hard where the profile says and >= 90% of the group is tagged, else soft)

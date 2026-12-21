@@ -1,0 +1,486 @@
+{
+ "candidate": "heads",
+ "fit_on": [
+  "calib"
+ ],
+ "sweep_on": [
+  "calib",
+  "dev"
+ ],
+ "checkpoint_sha": "kaggle cartly-s55-heads v1, epoch 4",
+ "preds": "torch fp32",
+ "temperatures": {
+  "choice": 1.3136,
+  "score": 1.5779,
+  "noul": 1.2925
+ },
+ "per": "type",
+ "fitted_on": {
+  "choice": {
+   "on": "calib",
+   "decisions": 1021
+  },
+  "score": {
+   "on": "calib",
+   "decisions": 483
+  },
+  "noul": {
+   "on": "calib",
+   "decisions": 606
+  }
+ },
+ "ece": {
+  "calib": {
+   "before": {
+    "ece": 0.0115,
+    "nll": 0.0855,
+    "bin_0_8": {
+     "n": 13,
+     "share_correct": 0.7692
+    }
+   },
+   "after": {
+    "ece": 0.0073,
+    "nll": 0.0762,
+    "bin_0_8": {
+     "n": 22,
+     "share_correct": 0.9091
+    }
+   }
+  },
+  "dev": {
+   "before": {
+    "ece": 0.0077,
+    "nll": 0.0714,
+    "bin_0_8": {
+     "n": 21,
+     "share_correct": 0.8571
+    }
+   },
+   "after": {
+    "ece": 0.0086,
+    "nll": 0.066,
+    "bin_0_8": {
+     "n": 26,
+     "share_correct": 0.7692
+    }
+   }
+  },
+  "dev_unseen": {
+   "before": {
+    "ece": 0.0128,
+    "nll": 0.1043,
+    "bin_0_8": {
+     "n": 42,
+     "share_correct": 0.6905
+    }
+   },
+   "after": {
+    "ece": 0.0038,
+    "nll": 0.0963,
+    "bin_0_8": {
+     "n": 90,
+     "share_correct": 0.8222
+    }
+   }
+  },
+  "g1": {
+   "before": {
+    "ece": 0.0855,
+    "nll": 0.7231,
+    "bin_0_8": {
+     "n": 80,
+     "share_correct": 0.5875
+    }
+   },
+   "after": {
+    "ece": 0.0685,
+    "nll": 0.5156,
+    "bin_0_8": {
+     "n": 89,
+     "share_correct": 0.6854
+    }
+   }
+  }
+ },
+ "thresholds": {
+  "intent_high": 0.75,
+  "intent_low": 0.45,
+  "category_l1_trust": 0.3,
+  "brand_role_trust": 0.3,
+  "note": "no knee in the sweep (flat, or still gaining a point per 0.05 at the top); docs/05 placeholders kept",
+  "found_on": "calib+dev, calibrated"
+ },
+ "intent_sweep_calib_dev": [
+  {
+   "t": 0.3,
+   "as_is": 1.0,
+   "error_as_is": 0.0216,
+   "below": 0.0,
+   "correct_below": null,
+   "n_below": 0
+  },
+  {
+   "t": 0.35,
+   "as_is": 1.0,
+   "error_as_is": 0.0216,
+   "below": 0.0,
+   "correct_below": null,
+   "n_below": 0
+  },
+  {
+   "t": 0.4,
+   "as_is": 1.0,
+   "error_as_is": 0.0216,
+   "below": 0.0,
+   "correct_below": null,
+   "n_below": 0
+  },
+  {
+   "t": 0.45,
+   "as_is": 1.0,
+   "error_as_is": 0.0216,
+   "below": 0.0,
+   "correct_below": null,
+   "n_below": 0
+  },
+  {
+   "t": 0.5,
+   "as_is": 0.9982,
+   "error_as_is": 0.0216,
+   "below": 0.0018,
+   "correct_below": 1.0,
+   "n_below": 1
+  },
+  {
+   "t": 0.55,
+   "as_is": 0.9946,
+   "error_as_is": 0.0181,
+   "below": 0.0054,
+   "correct_below": 0.3333,
+   "n_below": 3
+  },
+  {
+   "t": 0.6,
+   "as_is": 0.9946,
+   "error_as_is": 0.0181,
+   "below": 0.0054,
+   "correct_below": 0.3333,
+   "n_below": 3
+  },
+  {
+   "t": 0.65,
+   "as_is": 0.991,
+   "error_as_is": 0.0163,
+   "below": 0.009,
+   "correct_below": 0.4,
+   "n_below": 5
+  },
+  {
+   "t": 0.7,
+   "as_is": 0.9838,
+   "error_as_is": 0.0128,
+   "below": 0.0162,
+   "correct_below": 0.4444,
+   "n_below": 9
+  },
+  {
+   "t": 0.75,
+   "as_is": 0.982,
+   "error_as_is": 0.0128,
+   "below": 0.018,
+   "correct_below": 0.5,
+   "n_below": 10
+  },
+  {
+   "t": 0.8,
+   "as_is": 0.9784,
+   "error_as_is": 0.011,
+   "below": 0.0216,
+   "correct_below": 0.5,
+   "n_below": 12
+  },
+  {
+   "t": 0.85,
+   "as_is": 0.9694,
+   "error_as_is": 0.0093,
+   "below": 0.0306,
+   "correct_below": 0.5882,
+   "n_below": 17
+  },
+  {
+   "t": 0.9,
+   "as_is": 0.9658,
+   "error_as_is": 0.0093,
+   "below": 0.0342,
+   "correct_below": 0.6316,
+   "n_below": 19
+  },
+  {
+   "t": 0.95,
+   "as_is": 0.9442,
+   "error_as_is": 0.0095,
+   "below": 0.0558,
+   "correct_below": 0.7742,
+   "n_below": 31
+  }
+ ],
+ "intent_sweep_g1_report_only": [
+  {
+   "t": 0.3,
+   "as_is": 1.0,
+   "error_as_is": 0.0535,
+   "below": 0.0,
+   "correct_below": null,
+   "n_below": 0
+  },
+  {
+   "t": 0.35,
+   "as_is": 1.0,
+   "error_as_is": 0.0535,
+   "below": 0.0,
+   "correct_below": null,
+   "n_below": 0
+  },
+  {
+   "t": 0.4,
+   "as_is": 0.9951,
+   "error_as_is": 0.0489,
+   "below": 0.0049,
+   "correct_below": 0.0,
+   "n_below": 2
+  },
+  {
+   "t": 0.45,
+   "as_is": 0.9951,
+   "error_as_is": 0.0489,
+   "below": 0.0049,
+   "correct_below": 0.0,
+   "n_below": 2
+  },
+  {
+   "t": 0.5,
+   "as_is": 0.9927,
+   "error_as_is": 0.049,
+   "below": 0.0073,
+   "correct_below": 0.3333,
+   "n_below": 3
+  },
+  {
+   "t": 0.55,
+   "as_is": 0.9805,
+   "error_as_is": 0.0471,
+   "below": 0.0195,
+   "correct_below": 0.625,
+   "n_below": 8
+  },
+  {
+   "t": 0.6,
+   "as_is": 0.9684,
+   "error_as_is": 0.0427,
+   "below": 0.0316,
+   "correct_below": 0.6154,
+   "n_below": 13
+  },
+  {
+   "t": 0.65,
+   "as_is": 0.9635,
+   "error_as_is": 0.0404,
+   "below": 0.0365,
+   "correct_below": 0.6,
+   "n_below": 15
+  },
+  {
+   "t": 0.7,
+   "as_is": 0.9586,
+   "error_as_is": 0.0355,
+   "below": 0.0414,
+   "correct_below": 0.5294,
+   "n_below": 17
+  },
+  {
+   "t": 0.75,
+   "as_is": 0.9465,
+   "error_as_is": 0.0334,
+   "below": 0.0535,
+   "correct_below": 0.5909,
+   "n_below": 22
+  },
+  {
+   "t": 0.8,
+   "as_is": 0.9319,
+   "error_as_is": 0.0261,
+   "below": 0.0681,
+   "correct_below": 0.5714,
+   "n_below": 28
+  },
+  {
+   "t": 0.85,
+   "as_is": 0.9197,
+   "error_as_is": 0.0238,
+   "below": 0.0803,
+   "correct_below": 0.6061,
+   "n_below": 33
+  },
+  {
+   "t": 0.9,
+   "as_is": 0.8905,
+   "error_as_is": 0.0219,
+   "below": 0.1095,
+   "correct_below": 0.6889,
+   "n_below": 45
+  },
+  {
+   "t": 0.95,
+   "as_is": 0.8516,
+   "error_as_is": 0.0171,
+   "below": 0.1484,
+   "correct_below": 0.7377,
+   "n_below": 61
+  }
+ ],
+ "category_l1_trust_table": [
+  {
+   "t": 0.3,
+   "share_above": 0.9577,
+   "accuracy_above": 0.9167
+  },
+  {
+   "t": 0.35,
+   "share_above": 0.9484,
+   "accuracy_above": 0.9257
+  },
+  {
+   "t": 0.4,
+   "share_above": 0.9155,
+   "accuracy_above": 0.9385
+  },
+  {
+   "t": 0.45,
+   "share_above": 0.9014,
+   "accuracy_above": 0.9479
+  },
+  {
+   "t": 0.5,
+   "share_above": 0.8732,
+   "accuracy_above": 0.9516
+  },
+  {
+   "t": 0.55,
+   "share_above": 0.8685,
+   "accuracy_above": 0.9568
+  },
+  {
+   "t": 0.6,
+   "share_above": 0.8498,
+   "accuracy_above": 0.9558
+  },
+  {
+   "t": 0.65,
+   "share_above": 0.8122,
+   "accuracy_above": 0.9711
+  },
+  {
+   "t": 0.7,
+   "share_above": 0.784,
+   "accuracy_above": 0.988
+  },
+  {
+   "t": 0.75,
+   "share_above": 0.77,
+   "accuracy_above": 0.9878
+  },
+  {
+   "t": 0.8,
+   "share_above": 0.7465,
+   "accuracy_above": 0.9874
+  },
+  {
+   "t": 0.85,
+   "share_above": 0.7089,
+   "accuracy_above": 0.9934
+  },
+  {
+   "t": 0.9,
+   "share_above": 0.6667,
+   "accuracy_above": 0.993
+  },
+  {
+   "t": 0.95,
+   "share_above": 0.5681,
+   "accuracy_above": 0.9917
+  }
+ ],
+ "brand_role_trust_table": [
+  {
+   "t": 0.3,
+   "share_above": 1.0,
+   "accuracy_above": 0.9946
+  },
+  {
+   "t": 0.35,
+   "share_above": 1.0,
+   "accuracy_above": 0.9946
+  },
+  {
+   "t": 0.4,
+   "share_above": 1.0,
+   "accuracy_above": 0.9946
+  },
+  {
+   "t": 0.45,
+   "share_above": 1.0,
+   "accuracy_above": 0.9946
+  },
+  {
+   "t": 0.5,
+   "share_above": 1.0,
+   "accuracy_above": 0.9946
+  },
+  {
+   "t": 0.55,
+   "share_above": 1.0,
+   "accuracy_above": 0.9946
+  },
+  {
+   "t": 0.6,
+   "share_above": 1.0,
+   "accuracy_above": 0.9946
+  },
+  {
+   "t": 0.65,
+   "share_above": 0.9982,
+   "accuracy_above": 0.9964
+  },
+  {
+   "t": 0.7,
+   "share_above": 0.9964,
+   "accuracy_above": 0.9964
+  },
+  {
+   "t": 0.75,
+   "share_above": 0.9928,
+   "accuracy_above": 0.9964
+  },
+  {
+   "t": 0.8,
+   "share_above": 0.9892,
+   "accuracy_above": 0.9964
+  },
+  {
+   "t": 0.85,
+   "share_above": 0.9892,
+   "accuracy_above": 0.9964
+  },
+  {
+   "t": 0.9,
+   "share_above": 0.9856,
+   "accuracy_above": 0.9964
+  },
+  {
+   "t": 0.95,
+   "share_above": 0.9784,
+   "accuracy_above": 0.9963
+  }
+ ]
+}

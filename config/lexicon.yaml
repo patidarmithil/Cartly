@@ -1,0 +1,727 @@
+# Hand-written lexicons for the rule parser (Phase 5, step 5.1; docs/05-laya-decision-layer.md, "What the rule parser
+# extracts", and docs/11-query-cases-by-category.md).
+#
+# Everything here is matched on lower-case text with words joined by single spaces. Romanised Hindi (Hinglish) words
+# sit next to their English meaning. Spelling variants are listed, because people type Hinglish without a standard.
+#
+# The catalog half of the lexicon (brands, authors, phone and vehicle models, product types and the groups they
+# belong to, price bands) is built from catalog.parquet by scripts/understand/build_lexicon.py into
+# <data_dir>/lexicon.json. This file holds what the catalog cannot tell us.
+
+version: 1
+
+# ---------- colours: word -> catalog shade (the `colors` field). Shades map to families below. ----------
+colours:
+  black: black
+  jet black: black
+  white: white
+  off white: cream
+  off-white: cream
+  ivory: cream
+  cream: cream
+  grey: grey
+  gray: grey
+  charcoal: grey
+  silver: silver
+  red: red
+  maroon: maroon
+  wine: maroon
+  burgundy: maroon
+  pink: pink
+  rose: pink
+  baby pink: pink
+  magenta: pink
+  fuchsia: pink
+  peach: peach
+  coral: peach
+  orange: orange
+  rust: orange
+  yellow: yellow
+  mustard: yellow
+  gold: gold
+  golden: gold
+  rose gold: gold
+  beige: beige
+  khaki: beige
+  nude: beige
+  brown: brown
+  coffee: brown
+  chocolate brown: brown
+  tan: tan
+  camel: tan
+  green: green
+  olive: olive
+  mint: green
+  sea green: green
+  bottle green: green
+  teal: teal
+  turquoise: teal
+  aqua: teal
+  blue: blue
+  royal blue: blue
+  navy: navy
+  navy blue: navy
+  sky blue: sky blue
+  light blue: sky blue
+  purple: purple
+  violet: purple
+  lavender: lavender
+  lilac: lavender
+  multicolor: multicolour
+  multicolour: multicolour
+  multi color: multicolour
+  multi colour: multicolour
+  transparent: transparent
+  # Hinglish
+  kala: black
+  kaala: black
+  kali: black
+  kaali: black
+  kale: black
+  kaale: black
+  safed: white
+  safaid: white
+  sufaid: white
+  neela: blue
+  nila: blue
+  neeli: blue
+  nili: blue
+  neele: blue
+  nile: blue
+  aasmani: sky blue
+  asmani: sky blue
+  lal: red
+  laal: red
+  hara: green
+  haraa: green
+  hari: green
+  hare: green
+  peela: yellow
+  pila: yellow
+  peeli: yellow
+  pili: yellow
+  peele: yellow
+  gulabi: pink
+  bhura: brown
+  bhoora: brown
+  bhuri: brown
+  narangi: orange
+  santri: orange
+  baingani: purple
+  jamuni: purple
+  sunehra: gold
+  sunehri: gold
+  sunahra: gold
+  chandi: silver
+  chaandi: silver
+  sleti: grey
+  matmaila: grey
+
+# shade -> colour family (the `color_family` field). Same table as scripts/catalog/s38_catalog.py; a shade not
+# listed is its own family.
+colour_family:
+  navy: blue
+  sky blue: blue
+  maroon: red
+  cream: white
+  olive: green
+  teal: green
+  lavender: purple
+  tan: brown
+  beige: brown
+  peach: orange
+  silver: grey
+
+# phrases where a colour word is not a colour
+not_colour: [black pepper, white tea, green tea, red chilli, red chili, orange juice, rose water,
+             gold coin, black friday, bluetooth, blue tooth, whiteboard, white board, redmi, red mi,
+             red tape, blue light, gold finish, olive oil, ash gourd, wine glass, black coffee,
+             green chilli, white chocolate, dark chocolate, brown rice, brown sugar, red rice, black tea, white rice,
+             gold standard, blue star, rose gold plated, golden temple, orange peel, lemon]
+
+# ---------- category words that the catalog type list lacks: phrase -> canonical type (a catalog `attrs.type`)
+# or {type, group}. A group given here wins over the catalog's type->group counts. ----------
+category_terms:
+  # footwear
+  sneakers: sneakers
+  sneaker: sneakers
+  trainers: sports shoes
+  shoes: shoes
+  shoe: shoes
+  joote: shoes
+  joota: shoes
+  jute ke: shoes
+  jootey: shoes
+  jutte: shoes
+  chappal: slippers
+  chappals: slippers
+  chapal: slippers
+  hawai chappal: flip flops
+  slipper: slippers
+  sandal: sandals
+  jutti: juttis
+  juti: juttis
+  mojari: mojaris
+  heel: heels
+  running shoe: running shoes
+  # clothing
+  tshirt: t-shirt
+  t shirt: t-shirt
+  tee: t-shirt
+  tees: t-shirt
+  t-shirts: t-shirt
+  tshirts: t-shirt
+  shirts: shirt
+  kurtas: kurta
+  kurtis: kurti
+  sari: saree
+  sarees: saree
+  saris: saree
+  salwar suit: {type: salwar, group: womens_clothing}
+  suit salwar: {type: salwar, group: womens_clothing}
+  lehnga: lehenga
+  pajama: pyjama
+  payjama: pyjama
+  pyjamas: pyjama
+  jean: jeans
+  denims: jeans
+  chino: chinos
+  trouser: trousers
+  pant: pants
+  lower: track pants
+  track pant: track pants
+  kurta pajama: {type: kurta set, group: mens_clothing}
+  kurta pyjama: {type: kurta set, group: mens_clothing}
+  sherwani: sherwani
+  dresses: dress
+  frock: {type: dress, group: womens_clothing}
+  nightie: nighty
+  innerwear: brief
+  undies: brief
+  banian: vest
+  baniyan: vest
+  ganji: vest
+  jacket: jacket
+  jackets: jacket
+  hoodies: hoodie
+  sweaters: sweater
+  sweatshirts: sweatshirt
+  # bags, watches, accessories
+  ghadi: watch
+  ghari: watch
+  watches: watch
+  wrist watch: watch
+  wristwatch: watch
+  chashma: sunglasses
+  shades: sunglasses
+  goggles: {type: sunglasses, group: bags_watches_accessories}
+  batua: wallet
+  purse: purse
+  handbags: handbag
+  backpacks: backpack
+  laptop backpack: backpack
+  laptop backpacks: backpack
+  school bag: backpack
+  college bag: backpack
+  thaila: bag
+  jhola: bag
+  trolley: trolley bag
+  luggage bag: trolley bag
+  suitcases: suitcase
+  belts: belt
+  # jewellery
+  anguthi: ring
+  angoothi: ring
+  rings: ring
+  haar: necklace
+  necklaces: necklace
+  jhumke: jhumka
+  jhumkas: jhumka
+  earring: earrings
+  kangan: bangles
+  chudi: bangles
+  choodi: bangles
+  chudiyan: bangles
+  churi: bangles
+  payal: anklet
+  pajeb: anklet
+  anklets: anklet
+  nath: nose ring
+  chains: chain
+  # mobiles
+  phone: smartphone
+  phones: smartphone
+  mobile: smartphone
+  mobiles: smartphone
+  mobile phone: smartphone
+  smart phone: smartphone
+  cellphone: smartphone
+  cell phone: smartphone
+  back case: back cover
+  phone cover: back cover
+  mobile cover: back cover
+  phone case: back cover
+  mobile case: back cover
+  powerbank: power bank
+  screen guard: screen guard
+  glass guard: tempered glass
+  camera guard: camera lens protector
+  flip pouch: flip cover
+  diaper pants: diapers
+  pant style diaper: diapers
+  tempered: tempered glass
+  data cable: charging cable
+  type c cable: charging cable
+  fast charger: charger
+  # laptops and computers
+  laptops: laptop
+  notebook laptop: laptop
+  gaming laptop: laptop
+  macbook: laptop
+  chromebook: laptop
+  computer: desktop
+  pc: desktop
+  cpu: desktop
+  mice: mouse
+  pendrive: pen drive
+  pen drives: pen drive
+  usb drive: pen drive
+  flash drive: pen drive
+  external hard disk: hard disk
+  external hdd: hard disk
+  hdd: hard disk
+  wifi router: router
+  wi-fi router: router
+  printers: printer
+  tab: tablet
+  ipad: tablet
+  tablets: tablet
+  monitors: monitor
+  # audio
+  earbud: earbuds
+  airpods: earbuds
+  buds: earbuds
+  tws earbuds: earbuds
+  earphone: earphones
+  ear phones: earphones
+  wired earphones: earphones
+  headphone: headphones
+  head phones: headphones
+  neckbands: neckband
+  speakers: speaker
+  bluetooth speakers: bluetooth speaker
+  sound bar: soundbar
+  mic: microphone
+  # tv, cameras, wearables
+  tv: tv
+  tvs: tv
+  television: tv
+  led: tv
+  smart watch: smartwatch
+  smartwatches: smartwatch
+  fitness watch: smartwatch
+  band: fitness band
+  cctv camera: cctv
+  security cam: security camera
+  dashcam: dash cam
+  cameras: camera
+  # home and kitchen
+  fridge: refrigerator
+  freezer: refrigerator
+  mixie: mixer grinder
+  mixer: mixer grinder
+  grinder: mixer grinder
+  ac: air conditioner
+  air conditioner: air conditioner
+  cooler: air cooler
+  pankha: fan
+  ceiling fan: fan
+  table fan: fan
+  geyser: geyser
+  water purifier: water purifier
+  ro: water purifier
+  cooker: pressure cooker
+  kukar: pressure cooker
+  kadhai: kadai
+  kadai: kadai
+  tava: tawa
+  bartan: cookware set
+  utensils: cookware set
+  non stick pan: frying pan
+  chadar: bedsheet
+  chaddar: bedsheet
+  bedsheets: bedsheet
+  bed sheets: bedsheet
+  takiya: pillow
+  pillows: pillow
+  razai: quilt
+  rajai: quilt
+  kambal: blanket
+  blankets: blanket
+  parda: curtains
+  parde: curtains
+  towels: towel
+  tauliya: towel
+  dari: rug
+  durrie: rug
+  wall hanging: showpiece
+  bulbs: bulb
+  # beauty
+  facewash: face wash
+  face cleanser: face wash
+  sunscreen: sunscreen
+  sun screen: sunscreen
+  sunblock: sunscreen
+  moisturiser: moisturiser
+  moisturizer: moisturiser
+  shampoos: shampoo
+  perfumes: perfume
+  deo: deodorant
+  scent: perfume
+  attar: perfume
+  itar: perfume
+  lipsticks: lipstick
+  kajal: kajal
+  surma: kajal
+  trimmers: trimmer
+  # sports
+  bat: bat
+  cricket kit: bat
+  dumbell: dumbbells
+  dumbells: dumbbells
+  dumbbell: dumbbells
+  cycle: bicycle
+  cycles: bicycle
+  yoga mats: yoga mat
+  skipping: skipping rope
+  rassi: skipping rope
+  badminton: badminton racket
+  football: football
+  # toys and baby
+  toy: toy
+  toys: toy
+  khilona: toy
+  khilone: toy
+  gudiya: doll
+  dolls: doll
+  diaper: diapers
+  nappy: diapers
+  nappies: diapers
+  # car and bike
+  car seat cover: seat cover
+  bike cover: bike cover
+  helmets: helmet
+  # stationery
+  pens: pen
+  kalam: pen
+  pencils: pencil
+  notebooks: notebook
+  copy: notebook
+  register: notebook
+  diaries: diary
+  # books
+  book: {type: book, group: books}
+  books: {type: book, group: books}
+  kitab: {type: book, group: books}
+  kitaab: {type: book, group: books}
+  kitabein: {type: book, group: books}
+  pustak: {type: book, group: books}
+  novel: {type: novel, group: books}
+  novels: {type: novel, group: books}
+  paperback: {type: book, group: books}
+  hardcover: {type: book, group: books}
+  # grocery
+  chawal: rice
+  chaawal: rice
+  basmati: basmati rice
+  aata: atta
+  daal: dal
+  dals: dal
+  toor dal: dal
+  moong dal: dal
+  chana dal: dal
+  cheeni: sugar
+  chini: sugar
+  shakkar: sugar
+  gud: jaggery
+  namak: salt
+  chai: tea
+  chai patti: tea
+  chaipatti: tea
+  tea leaves: tea
+  green tea: green tea
+  haldi: spices
+  mirchi: spices
+  mirch: spices
+  jeera: spices
+  tel: oil
+  cooking oil: oil
+  mustard oil: oil
+  sarson ka tel: oil
+  shahad: honey
+  shehad: honey
+  biscuit: biscuits
+  cookie: cookies
+  namkeen: namkeen
+  bhujia: namkeen
+  achaar: pickle
+  achar: pickle
+  maggi: noodles
+  dry fruit: dry fruits
+  dryfruits: dry fruits
+  badam: almonds
+  kaju: cashews
+  akhrot: walnuts
+  kishmish: raisins
+  khajur: dates
+  whey protein: whey
+  protein powder: protein powder
+  # digital
+  gift card: gift card
+  giftcard: gift card
+  gift voucher: gift card
+  voucher: gift card
+  e gift card: gift card
+  antivirus: antivirus
+  anti virus: antivirus
+  ms office: office
+  microsoft office: office
+
+# Words that name a whole group rather than a type (no type is set).
+group_terms:
+  clothes: [womens_clothing, mens_clothing]
+  clothing: [womens_clothing, mens_clothing]
+  kapde: [womens_clothing, mens_clothing]
+  kapda: [womens_clothing, mens_clothing]
+  footwear: [footwear]
+  jewellery: [jewellery]
+  jewelry: [jewellery]
+  gehne: [jewellery]
+  zevar: [jewellery]
+  grocery: [grocery]
+  groceries: [grocery]
+  snacks: [grocery]
+  makeup: [beauty]
+  skincare: [beauty]
+  skin care: [beauty]
+  haircare: [beauty]
+  hair care: [beauty]
+  kitchen: [home_kitchen]
+  home decor: [home_kitchen]
+  decor: [home_kitchen]
+  stationery: [stationery]
+  stationary: [stationery]
+  fitness: [sports]
+  gym: [sports]
+  electronics: [audio, tv_cameras_wearables, laptops_computers, mobiles]
+
+# ---------- gender and who it is for ----------
+gender:
+  men: [men, man, mens, men's, male, gents, gent, gentlemen, purush, mard, mardon, aadmi]
+  women: [women, woman, womens, women's, female, ladies, lady, aurat, auraton, mahila, mahilaon]
+  kids: [kids, kid, kid's, children, child, childrens, children's, boys, boy, boy's, girls, girl, girl's, bachche,
+         bacche, bachcha, baccha, bachon, bacchon, bachchon, toddler, toddlers, infant, infants, teen, teens, teenager]
+  unisex: [unisex, couple, couples]
+# Who a gift or purchase is for. Counts only after "for" / "my" or before "ke liye" / "ko" ("for dad", "papa ke liye"),
+# because "bhai" and "yaar" are also forms of address.
+relations:
+  men: [husband, pati, dad, daddy, papa, father, brother, bhai, bhaiya, boyfriend, grandfather, grandpa, dada, nana,
+        uncle, chacha, mama, him, son-in-law, jiju]
+  women: [wife, patni, biwi, mom, mommy, mummy, mother, maa, mummi, sister, behen, behan, didi, girlfriend,
+          grandmother, grandma, dadi, nani, aunty, aunt, chachi, mami, her, bride, dulhan, bhabhi]
+  kids: [son, daughter, beta, beti, bachche, baby, nephew, niece, bhatija, bhatiji, bhanja, bhanji, kid, kids, child]
+
+# ---------- price ----------
+# Words that set the upper or lower bound when they stand before the number ("under 3000") or, in Hinglish,
+# after it ("3000 ke andar").
+price_max_before: [under, below, less than, lesser than, within, max, maximum, upto, up to, not more than, no more than,
+                   at most, budget, budget of, budget is, in, below rs, cheaper than, lower than, around under]
+price_min_before: [above, over, more than, greater than, min, minimum, at least, starting, starting from, from,
+                   higher than, costlier than]
+price_around_before: [around, about, approx, approximately, roughly, near, nearly, close to, lagbhag, takriban]
+price_max_after: [ke beech, ke bich, ke beech mein, ke bich me, ke darmiyan, beech, ke andar, ke ander, ke andr, tak, se kam, se kum, ke neeche, ke niche, se neeche, se niche, ke under,
+                  ke bhitar, or less, or below, and below, and under, max, maximum, tk, ke andar hi, se zyada nahi,
+                  se jyada nahi, se zyada nahin]
+price_min_after: [se zyada, se jyada, se jada, ke upar, se upar, ke oopar, or more, and above, plus, se adhik, or above]
+price_around_after: [ke aas paas, ke aaspaas, ke around, ke kareeb, ke karib, ke lagbhag, around, ish]
+currency: ["₹", rs, "rs.", inr, rupees, rupee, rupaye, rupaiye, rupay, rupya, rupiya, rupay ka, bucks]
+# multipliers written after a number
+multipliers: {k: 1000, thousand: 1000, hazar: 1000, hazaar: 1000, hajar: 1000, hajaar: 1000, hzr: 1000,
+              lakh: 100000, lakhs: 100000, lac: 100000, lacs: 100000, l: 100000}
+# a number followed by one of these is not a price
+not_price_units: [ssd, hdd, ram, rom, kt, karat, carat, ct, count, keys, degree, levels, mbps, ghz, mhz, gb, tb, mb, mah, mp, inch, inches, in, cm, mm, m, meter, metre, metres, meters, ft, feet, kg, kgs, g,
+                  gm, gms, gram, grams, ml, l, ltr, litre, litres, liter, liters, w, watt, watts, v, volt, hz, hours,
+                  hour, hrs, hr, pages, page, year, years, yr, yrs, month, months, days, day, pack, packs, pcs, pieces,
+                  pc, piece, pairs, pair, x, "%", percent, devices, device, users, user, seater, star, bar, jar, jars,
+                  burner, burners, ply, th, st, nd, rd, gen, series, people, persons, person, rpm, cc, bit, core, cores,
+                  uk, us, eu, size, "no", number, mins, minutes, kmph, km, inch., "\"", spf, dpi, fps, w., liter., sheets,
+                  balls, colours, colors, shades, plates, pieces., tablets, capsules, sachets, bags]
+
+# ---------- sort, paging and commands ----------
+sort:
+  price_asc: [cheapest, cheap, cheaper, sasta, saste, sasti, sabse sasta, sabse saste, sabse sasti, kam daam,
+              kam keemat, kam price, low price, lowest price, low to high, price low to high, budget friendly,
+              affordable, sort by price, price ascending, inexpensive, economical, kifayati]
+  price_desc: [costliest, most expensive, expensive, mehenga, mehnga, mehengi, mehngi, mehenge, high to low,
+               price high to low, premium, luxury, highest price, price descending]
+  rating: [best rated, top rated, highest rated, best rating, best reviews, sort by rating, by rating, rating wise,
+           sabse accha, sabse achha, sabse acha, sabse badhiya, sabse best]
+  popularity: [popular, most popular, best seller, bestseller, best selling, bestselling, trending, most bought,
+               zyada bikne wala, sabse zyada bikne wala, famous, top selling]
+# Phrases that are the whole message when it is a pure command
+commands:
+  more: [show more, more, aur dikhao, aur, more options, next, next page, aur batao, load more, see more, more please,
+         aur dikha, kuch aur, dusre dikhao, doosre dikhao, aur options]
+  reset: [start over, reset, clear filters, clear all, naya search, new search, sab hatao, filters hatao]
+
+# ---------- negation ----------
+# Cue before a value ("not leather", "bina cheeni") or after it in Hinglish ("leather nahi").
+negation_before: [not, "no", without, except, avoid, non, never, excluding, exclude, other than, bina,
+                  dont want, don't want, do not want, nahi chahiye, nahin chahiye, but not, minus, free of]
+negation_after: [nahi, nahin, nai, nhi, nahi chahiye, nahin chahiye, nhi chahiye, ke bina, bina]
+
+# ---------- other attribute words ----------
+patterns:
+  solid: [solid, plain, saada, sada]
+  printed: [printed, prints, chhapa, chhapai]
+  striped: [striped, stripes, stripe, dhaari, dhaariwala]
+  checked: [checked, checks, checkered, chequered, khaane, khanedar]
+  floral: [floral, flower, flowers, flowery, phool, phoolon, phoolwala, phool wala]
+  graphic: [graphic, anime, cartoon, superhero, marvel, typography]
+  textured: [textured, texture]
+
+materials:
+  cotton: [cotton, pure cotton, sooti, suti]
+  cotton blend: [cotton blend, poly cotton, polycotton]
+  polyester: [polyester, poly]
+  linen: [linen]
+  silk: [silk, resham, reshmi, pure silk]
+  wool: [wool, woollen, woolen, ooni]
+  rayon: [rayon]
+  denim: [denim]
+  georgette: [georgette]
+  chiffon: [chiffon]
+  satin: [satin]
+  velvet: [velvet, makhmal]
+  khadi: [khadi]
+  leather: [leather, genuine leather, chamda, chamde]
+  faux leather: [faux leather, pu leather, vegan leather, synthetic leather]
+  suede: [suede]
+  canvas: [canvas]
+  stainless steel: [stainless steel, steel, ss]
+  cast iron: [cast iron, lohe]
+  copper: [copper, tamba, taamba, tambe]
+  brass: [brass, peetal, pital]
+  glass: [glass, kaanch, kanch]
+  ceramic: [ceramic]
+  plastic: [plastic]
+  silicone: [silicone]
+  wood: [wood, wooden, lakdi, lakdi ka, sheesham, teak]
+  bamboo: [bamboo]
+  jute: [jute]
+  aluminium: [aluminium, aluminum]
+
+occasions:
+  wedding: [wedding, shaadi, shadi, marriage, vivah, sangeet, mehendi, mehndi, haldi ceremony, reception]
+  bridal: [bridal, bride, dulhan]
+  festive: [festive, festival, diwali, deepawali, holi, eid, navratri, durga puja, karwa chauth, rakhi, raksha bandhan,
+            onam, pongal, christmas, tyohar, tyohaar]
+  party: [party, partywear, party wear, night out]
+  formal: [formal, office wear, officewear, for office, interview]
+  casual: [casual, daily wear, everyday, daily use, roz ke liye, rozana]
+  sports: [gym, workout, running, jogging, training, exercise]
+  travel: [travel, trip, safar, yatra, vacation, holiday, trekking, hiking]
+  ethnic: [ethnic, traditional, desi]
+
+diet:
+  sugar-free: [sugar free, sugarfree, sugar-free, no sugar, without sugar, bina cheeni, bina chini, diabetic,
+               diabetics, for diabetes, zero sugar]
+  no added sugar: [no added sugar, unsweetened]
+  vegan: [vegan, plant based, plant-based, dairy free]
+  gluten-free: [gluten free, gluten-free, glutenfree]
+  keto: [keto, low carb]
+  high protein: [high protein, protein rich]
+  organic: [organic, jaivik]
+  jain: [jain, no onion no garlic, without onion garlic, bina pyaz lahsun, no onion, no garlic]
+  veg: [veg, vegetarian, shakahari, pure veg, eggless]
+  non-veg: [non veg, non-veg, nonveg, mansahari, chicken, mutton, egg, fish]
+
+# ---------- per-group slot words ----------
+exams: [upsc, ias, jee, jee mains, jee advanced, neet, cat, gate, ssc, cgl, banking, ibps, sbi po, clat, nda, cds, ctet,
+        net, ugc net, gre, gmat, ielts, toefl, sat, cuet, railway, rrb, cbse, icse]
+boards: [ncert, cbse, icse, state board, ib, igcse]
+book_languages: {hindi: hindi, english: english, marathi: marathi, bengali: bengali, bangla: bengali, tamil: tamil,
+                 telugu: telugu, kannada: kannada, malayalam: malayalam, gujarati: gujarati, punjabi: punjabi,
+                 urdu: urdu, sanskrit: sanskrit}
+book_formats: {paperback: paperback, hardcover: hardcover, hard cover: hardcover, hardback: hardcover, kindle: kindle,
+               ebook: kindle, e-book: kindle, audiobook: audiobook, board book: board book}
+platforms: {mac: mac, macos: mac, macbook: mac, windows: windows, pc: windows, android: android, ios: ios,
+            iphone: ios, ps5: ps5, playstation 5: ps5, ps4: ps4, playstation 4: ps4, xbox: xbox, nintendo: nintendo,
+            switch: nintendo, steam: steam}
+features:
+  has_5g: [5g]
+  noise_cancelling: [anc, noise cancelling, noise canceling, noise cancellation, active noise cancellation, enc]
+  wireless: [wireless, bluetooth, tws, cordless, bina taar]
+  bt_calling: [calling, bluetooth calling, bt calling]
+  waterproof: [waterproof, water proof, water resistant, water-resistant]
+  induction: [induction, induction compatible, induction base]
+  fast_charging: [fast charging, fast charge, turbo charging, super vooc, dart charge, warp charge]
+resolutions: {4k: 4K, uhd: 4K, ultra hd: 4K, 8k: 8K, full hd: Full HD, fhd: Full HD, 1080p: Full HD, hd ready: HD Ready,
+              hd: HD Ready, 720p: HD Ready}
+sizes: {xxs: XXS, xs: XS, s: S, small: S, m: M, medium: M, l: L, large: L, xl: XL, xxl: XXL, 2xl: XXL, xxxl: XXXL,
+        3xl: XXXL, 4xl: 4XL, 5xl: 5XL, free size: Free Size, king: King, king size: King, queen: Queen,
+        queen size: Queen, single: Single, single bed: Single, double: Double, double bed: Double}
+# age words -> [min, max] years
+age_bands: {newborn: [0, 1], infant: [0, 1], infants: [0, 1], baby: [0, 2], toddler: [1, 3], toddlers: [1, 3],
+            preschooler: [3, 5], kids: [3, 12], tween: [9, 12], teen: [13, 18], teens: [13, 18], teenager: [13, 18]}
+# room words -> TV screen size band in inches
+room_screen: {small bedroom: [32, 43], bedroom: [32, 43], small room: [32, 43], kitchen: [24, 32],
+              living room: [50, 65], hall: [50, 65], drawing room: [50, 65], big room: [55, 75]}
+
+# ---------- whole-message checks ----------
+# Off-topic openers: a match returns the fixed redirect without Laya (docs/12-guardrails.md).
+off_topic: [write an essay, write a poem, write a story, write code, code for, write a letter, write my, essay "on",
+            poem "on", poem about, solve this, solve my, homework, translate, who is the, who was, what is the capital,
+            tell me a joke, joke, weather, news, cricket score, match score, track my order, order status, where is my order,
+            refund, return my order, cancel my order, customer care, recipe for, how to cook, how to make, meaning of,
+            kaun hai, kya hai matlab, mausam]
+# Health, safety and medical questions get a fixed reply: no Qwen, no judgement (docs/12-guardrails.md).
+fixed_reply_medical: [safe in pregnancy, safe during pregnancy, pregnant, pregnancy, safe for baby, safe for babies,
+                      side effects, side effect, cure, cures, treat, treatment, disease, dosage, dose, overdose,
+                      allergic, allergy, prescription, medicine for, dawai, dawa, ilaj, is it safe, safe to eat,
+                      safe for kids, doctor, cancer]
+
+# "like X" phrasing: brand or named product used as a reference, not a filter
+like_cues: [like, similar to, same as, jaisa, jaisi, jaise, jaisa hi, type, style, inspired, alternative to,
+            alternatives to, instead of, dupe, copy of, replica]
+# words after a brand that make it a print or logo, not the maker
+logo_cues: [design, logo, print, printed, graphic, wala design, ka logo, ki print, theme, themed, style print]
+# gift wording
+gift_cues: [gift, gifts, present, tohfa, tofa, gifting, return gift, for birthday, birthday, anniversary]
+
+# Filler words dropped from the search text (English and Hinglish). Only dropped when they stand alone.
+filler: [for, having, but, lekin, par, which, that, is, are, with good, please, pls, plz, show, show me, find, find me, search, search for, looking for, look for, i want, i need,
+         want, need, get me, give me, buy, i am looking for, can you, could you, suggest, recommend, some, any, a, an,
+         the, me, mujhe, muje, mjhe, hume, humein, dikhao, dikha, dikhaiye, dikhayein, dikhana, batao, bataiye, chahiye,
+         chaiye, chahie, do, dedo, de do, lena, lena hai, kharidna, kharidna hai, hai, hain, he, ho, koi, kuch, ek,
+         acha, accha, achha, achchha, badhiya, wala, wali, wale, waala, waali, waale, ka, ki, ke, ko, mein, me, mai,
+         main, se, bhi, aur, ya, kya, hai kya, mere, mera, meri, liye, ke liye, keliye, apne, for me, okay, ok, hi,
+         hello, hey, bhai, yaar, yar, sir, ji, good, nice, best, top, new, latest, quality, item, items, product,
+         products, something, thing, stuff, one, ones]
+
+# Vehicle names for `fits_vehicle` (car and bike accessories). Checked before brands only when the query is about
+# car or bike accessories, so "Safari" the luggage brand is not read as the Tata car elsewhere. The build adds the
+# catalog's own fits_vehicle values.
+vehicles: [swift, dzire, baleno, brezza, vitara brezza, ertiga, wagonr, wagon r, alto, alto k10, celerio, ignis, s presso,
+           xl6, fronx, grand vitara, jimny, ciaz, creta, venue, i20, elite i20, i10, grand i10, grand i10 nios, verna,
+           aura, alcazar, exter, santro, eon, nexon, punch, tiago, tigor, altroz, harrier, safari, hexa, thar, scorpio,
+           scorpio "n", xuv700, xuv 700, xuv300, xuv 300, xuv500, bolero, kuv100, innova, innova crysta, fortuner,
+           glanza, urban cruiser, hyryder, honda city, amaze, jazz, wr-v, kwid, triber, kiger, duster, seltos, sonet,
+           carens, hector, astor, kushaq, slavia, taigun, virtus, polo, vento, ecosport, figo, aspire, magnite,
+           splendor, splendor plus, hf deluxe, passion pro, glamour, xtreme, activa, activa 6g, shine, sp 125, unicorn,
+           dio, pulsar, pulsar 150, pulsar ns200, platina, avenger, dominar, chetak, apache, apache rtr, jupiter, ntorq,
+           raider, xl100, classic 350, bullet, bullet 350, hunter 350, meteor, himalayan, interceptor, continental gt,
+           duke, rc 390, r15, r15 v3, r15 v4, fz, fz s, mt 15, fascino, ray zr, access 125, burgman, gixxer, ather,
+           ola s1, iqube]
+vehicle_context: [car, cars, bike, bikes, scooter, scooty, motorcycle, motorbike, gaadi, gadi, vehicle, seat cover,
+                  car cover, bike cover, body cover, floor mats, helmet, mud flaps, mudguard, crash guard, steering]

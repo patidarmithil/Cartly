@@ -1,0 +1,92 @@
+{
+ "files": {
+  "models/onnx/qwen3_emb_w8.onnx": {
+   "sha256": "2778074525ad9ecfca52f280017131da2d86b30aaa3dd008e7d2f15f5c85f783",
+   "bytes": 1410294
+  },
+  "models/onnx/qwen3_emb_w8.onnx.data": {
+   "sha256": "9f41399fb3681ddc384333ac977b84d94b3885ac4b15531fe6f84c3cc2f94898",
+   "bytes": 1116921856
+  },
+  "models/onnx/siglip2_text_fp32.onnx": {
+   "sha256": "7371024b7b23dfebe6084569e880c9d1c39df596322a3821055d127197b525f1",
+   "bytes": 218206
+  },
+  "models/onnx/siglip2_text_fp32.onnx.data": {
+   "sha256": "d7721a55cb0242769a6d4b1031ef14c48df21609757a63b856cb00c21e502348",
+   "bytes": 1129214976
+  },
+  "models/onnx/laya/heads_fp32.onnx": {
+   "sha256": "c0681912b8e983d163b5e8e8adec6da7f54d91ca4f313b024ff06dfd3e96edde",
+   "bytes": 629067
+  },
+  "models/onnx/laya/heads_fp32.onnx.data": {
+   "sha256": "344cca50a99121388f5db3f0cb1bf246c1f14dee7197614b7a847b43386a5b86",
+   "bytes": 1227936768
+  },
+  "models/laya/heads/heads_config.json": {
+   "sha256": "7b6fdee98ad08e44a9c9b7de9b6101631688292beb05e1529c96fd122f3e1618",
+   "bytes": 1385
+  },
+  "models/laya/heads/tokenizer/tokenizer.json": {
+   "sha256": "609d8f4c067cd3950f88594c5a802616cea245823836ef5848ee4fc40aab5b6f",
+   "bytes": 34363188
+  },
+  "models/laya/heads/tokenizer/tokenizer_config.json": {
+   "sha256": "f940c4d5d8836eac41707616336d5dcc91fbb0d30d742a0201ecca90083d479e",
+   "bytes": 773
+  },
+  "config/laya_calibration/heads.json": {
+   "sha256": "012ff0dfaa544960635611f54926d2d0ae28e8a5662a11c4d7f206e917e37cb8",
+   "bytes": 8186
+  },
+  "data/catalog/catalog.parquet": {
+   "sha256": "1f85f8c03a5717577bc8bf7c69740c244bf4b3c3093a036e09c15991884a168f",
+   "bytes": 32097329
+  },
+  "data/catalog/vec_txt.npy": {
+   "sha256": "cc047a9a6a16dbf867ba5fdba5de000e7b957682b41716d978996b65b464e755",
+   "bytes": 97667200
+  },
+  "data/catalog/vec_txt_asins.json": {
+   "sha256": "bcee2b0ae4b9c9e927599d7f5d3159acaf8c86dad00412f1c4ce04b87206e677",
+   "bytes": 1335292
+  },
+  "data/catalog/vec_img.npy": {
+   "sha256": "4d00f6e7b84780df0d0bdafc261e01761ce17acc5a0cdd4a79e7ae6d6700c134",
+   "bytes": 134827136
+  },
+  "data/catalog/vec_img_asins.json": {
+   "sha256": "9e9215f1defa9768a25c8d21accb9ac45fbcd411dda32311e4536778672edca5",
+   "bytes": 1228892
+  },
+  "data/catalog/lexicon.json": {
+   "sha256": "9483cfa5e78c5f4d0a2f52affcc9eb440aea6ef608f35587ce6442b165060464",
+   "bytes": 1016210
+  },
+  "data/catalog/lite/catalog.parquet": {
+   "sha256": "cc9457c331fa8d652eb4add2cc9b87ed38b6df8a6e07d70c62793fb66f502ad2",
+   "bytes": 3406944
+  },
+  "data/catalog/lite/vec_txt.npy": {
+   "sha256": "2001be671e723be3c3508d59c5e7e6ae3634a077601acaaabcd9f7b1056d5cb8",
+   "bytes": 9617536
+  },
+  "data/catalog/lite/vec_txt_asins.json": {
+   "sha256": "8c5bd49304bb4b8c4c26c9f943a0e7206125d3dd728e1d33f6d41296a732f7f2",
+   "bytes": 131488
+  },
+  "data/catalog/lite/vec_img.npy": {
+   "sha256": "0ba40ad2ee91188d194245d3313ffd198bab565888e6ff56e6d99a7f0c0b1dc3",
+   "bytes": 13258880
+  },
+  "data/catalog/lite/vec_img_asins.json": {
+   "sha256": "752ab3ab40712f547409c071c30e7917ee7ec82623f87789e9afd8301d069650",
+   "bytes": 120848
+  },
+  "data/catalog/lite/lexicon.json": {
+   "sha256": "d0d54f340421604c8d8cff2b70b2a9265851da038e6a31ec1095fff8cecedb25",
+   "bytes": 200695
+  }
+ }
+}

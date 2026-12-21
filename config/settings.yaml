@@ -1,0 +1,104 @@
+# Runtime settings. Pick a profile with the CARTLY_PROFILE environment variable (default: lite).
+# Paths are relative to the project root.
+
+profiles:
+  lite:
+    data_dir: data/catalog/lite
+    collection: products_lite
+  full:
+    data_dir: data/catalog
+    collection: products
+
+# Phase 7: the local API (backend/app/api/server.py) and its SQLite store (docs/08, docs/12 limits).
+app:
+  db: data/app/cartly.db          # conversations, preferences, feedback; never leaves the machine
+  message_chars: 300              # longer messages are cut and the user is told (docs/12)
+  image_max_bytes: 2097152        # 2 MB upload cap, checked before decoding
+  image_side: 512                 # uploads are resized in memory to this longest side, never written to disk
+  turns_per_minute: 20            # per session (docs/12 section 5)
+  turns_per_day: 500
+  log_text: false                 # message text stays out of the log unless switched on for debugging
+  allowed_hosts: [127.0.0.1, localhost]   # Host and Origin names the API answers; others are refused (DNS rebinding)
+
+qdrant:
+  url: http://localhost:6333
+  timeout_s: 30
+
+encoders:
+  txt_model: Qwen/Qwen3-Embedding-0.6B
+  txt_dim: 512
+  txt_max_tokens: 64
+  # Documents were embedded with no prefix; queries get Qwen3-Embedding's instruction prefix.
+  txt_instruction: "Given a shopping query, retrieve products that match it"
+  img_model: google/siglip2-base-patch16-224
+  img_dim: 768
+  threads: 2
+  cache_size: 10000
+  # ONNX Runtime variants of the two text encoders (scripts/onnx/, files in models/onnx/). A missing file or a
+  # null variant falls back to torch. Text runs weight-only 8-bit (same G2 results, half the RAM); see progress.md "Encoder speed".
+  onnx:
+    dir: models/onnx
+    txt: w8
+    img: fp32
+
+# Laya decision model (docs/05-laya-decision-layer.md), pinned in Phase 0 step 0.5 on 2026-10-17. The canonical
+# checkpoints are convaiinnovations/*: the `laya` package loads them by default and they carry the downloads.
+# Infin8-AI/laya (named in read.md) is a stale mirror of the 2026-09-23 card with no downloads. The revisions are
+# the package's own reviewed SHAs (laya/revisions.py, PINNED_REVISIONS); the newer Hub commits only add a root
+# config.json for download counting. Load with revision=<sha> or LAYA_REVISION=reviewed.
+laya:
+  package: laya==0.4.10
+  english: {repo: convaiinnovations/laya, revision: 55cf4c4ebb4ebe31b2550e8bdf3bd21b99753851}
+  multilingual: {repo: convaiinnovations/laya-multilingual, revision: e4e9ddf21a7b1903b7acffd8814ad4307bf63a67}
+  source: https://github.com/NandhaKishorM/laya
+  # Routing cut-offs on calibrated probabilities (step 5.5, eval/laya_calibrate.py). The intent sweep on calib + dev
+  # (and on dev_unseen) is flat: raising the cut-off never lowers the routing error by a point per 0.05, because the
+  # few wrong answers are confident ones. So the data cannot place them and the docs/05 placeholders stay. The trust
+  # cut-offs are the lowest t with at least 90% accuracy above it on calib + dev; both models reach 90% at 0.30.
+  # Temperatures per candidate: config/laya_calibration/<candidate>.json.
+  thresholds: {intent_high: 0.75, intent_low: 0.45, category_l1_trust: 0.30, brand_role_trust: 0.30}
+  # Bilingual gate (step 5.6, eval/laya_gate.py): the shipped one-pass heads on the ml-base encoder are 2.2 intent
+  # points under en-base Laya on G1 English rows (<= 5), so Cartly ships multilingual. End-to-end check (step 5.7,
+  # eval/router_g1.py): G1 nDCG@10 on English searches is 0.776 with its plans against 0.774 with en-base's.
+  ship: multilingual
+  # Run-time agent (backend/app/understand/laya_agent.py, step 5.7): the one-pass heads from model_dir, served from
+  # <onnx_dir>/<candidate>_<onnx>.onnx when that file exists (fp32; w8 is the tested alternative), else torch.
+  # deadline_ms is docs/12's level-2 trigger: past it the router answers from rules only.
+  agent: {candidate: heads, model_dir: models/laya/heads, onnx_dir: models/onnx/laya, onnx: fp32, threads: 2,
+          deadline_ms: 1500, cache_size: 2000}
+
+# Qwen language layer (docs/06-qwen-language-layer.md, Phase 6). llama.cpp's llama-server, one model, one slot.
+# The model is not chosen yet: Phase 1 picks the largest candidate that meets docs/06's selection rule on the VM.
+# Until then `model` names the provisional pick and nothing here is measured. Files go in models/qwen/ (not in git).
+# The client talks to the OpenAI-compatible /v1/chat/completions endpoint with streaming; llama-server keeps the
+# fixed opening in its prompt cache (cache_prompt), so only the per-request part is read on each call.
+qwen:
+  enabled: true
+  url: http://127.0.0.1:8081
+  model: qwen3-0.6b
+  candidates:
+    qwen3-0.6b: {file: Qwen3-0.6B-Q4_K_M.gguf, repo: unsloth/Qwen3-0.6B-GGUF, thinking_kwarg: true}
+    qwen3.5-0.8b: {file: Qwen3.5-0.8B-Q4_K_M.gguf, repo: unsloth/Qwen3.5-0.8B-GGUF, thinking_kwarg: false}
+    qwen3-1.7b: {file: Qwen3-1.7B-Q4_K_M.gguf, repo: unsloth/Qwen3-1.7B-GGUF, thinking_kwarg: true}
+    qwen3.5-2b: {file: Qwen3.5-2B-Q4_K_M.gguf, repo: unsloth/Qwen3.5-2B-GGUF, thinking_kwarg: false}
+  model_dir: models/qwen
+  # llama-server flags (scripts/qwen/serve.py builds the command). bin: the llama-server executable; on the laptop a
+  # path into tools/llama.cpp/ (the release zip), on the VM the binary built there from source at `build`
+  # (docs/07: build on the VM so the compiler targets its CPU). `build` is the llama.cpp release tag to pin;
+  # b11516 (2026-10-09) is a placeholder until Phase 1 checks the thinking switch on it (docs/06 "Risks").
+  server: {bin: tools/llama.cpp/b11516/llama-server.exe, build: b11516, ctx: 2048, threads: 2, parallel: 1, mlock: true, port: 8081}
+  # Sampling (docs/06): Qwen's non-thinking settings for the note, cooler for factual answers, greedy for the rewrite.
+  tasks:
+    note: {max_tokens: 60, temperature: 0.7, top_p: 0.8, top_k: 20}
+    answer: {max_tokens: 80, temperature: 0.3, top_p: 0.8, top_k: 20}
+    compare: {max_tokens: 110, temperature: 0.3, top_p: 0.8, top_k: 20}
+    rewrite: {max_tokens: 40, temperature: 0.0, top_p: 1.0, top_k: 1}
+  max_products: 4
+  # Deadlines (docs/12: every model call has one; past it the path falls back one level). first_token_s cuts a call
+  # that has not started writing; total_s cuts a long one and keeps what was checked so far.
+  timeouts: {connect_s: 1.0, first_token_s: 6.0, total_s: 12.0, rewrite_s: 4.0}
+  # After a failed connection the client stays "down" this long before trying again, so a missing server costs
+  # one refused connection per window instead of one per turn.
+  down_for_s: 30
+  queue_limit: 2           # waiting generations; a third gets the code-built headline only (docs/12 level 1)
+  cache_size: 2000         # response cache entries (docs/07)

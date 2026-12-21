@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G5 Tag Audit</title>
+<style>
+:root { --bg:#f6f5f2; --card:#fff; --ink:#1d1d1b; --mute:#6b6a66; --line:#dcdad4; --accent:#2457c5; --on:#2457c5; --onink:#fff; --warn:#b4231f; }
+@media (prefers-color-scheme: dark) { :root { --bg:#161615; --card:#21211f; --ink:#ecebe7; --mute:#9d9b95; --line:#3a3936; --accent:#7ea2ff; --on:#7ea2ff; --onink:#111; --warn:#ff8a80; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, sans-serif; }
+header { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:2; }
+header b { font-size:16px; }
+header .grow { flex:1; }
+button, input, textarea { font:inherit; color:inherit; }
+button { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:5px 11px; cursor:pointer; }
+button.primary { background:var(--accent); color:var(--onink); border-color:var(--accent); }
+main { display:grid; grid-template-columns:minmax(260px, 400px) 1fr; gap:20px; padding:16px; max-width:1200px; margin:0 auto; }
+@media (max-width:760px) { main { grid-template-columns:1fr; } }
+.img { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; }
+.img img { width:100%; height:auto; display:block; border-radius:4px; background:#fff; }
+.meta { color:var(--mute); font-size:13px; margin-top:8px; word-break:break-word; }
+h2 { font-size:17px; margin:0 0 4px; }
+.field { margin:14px 0; }
+.field label.t { display:block; font-weight:600; margin-bottom:5px; }
+.field small { color:var(--mute); font-weight:400; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { border:1px solid var(--line); border-radius:999px; padding:3px 10px; cursor:pointer; user-select:none; background:var(--card); font-size:14px; }
+.chip.on { background:var(--on); color:var(--onink); border-color:var(--on); }
+.chip i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; border:1px solid #8887; vertical-align:-1px; }
+input[type=text], textarea { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); }
+.desc { font-size:13px; color:var(--mute); max-height:120px; overflow:auto; border-left:3px solid var(--line); padding-left:8px; }
+.done { color:var(--accent); font-weight:600; }
+.hint { color:var(--mute); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <b>G5 tag audit</b>
+  <span id="count"></span>
+  <span class="grow"></span>
+  <button id="prev">&larr; Prev</button>
+  <input id="jump" type="text" style="width:64px" placeholder="#">
+  <button id="next" class="primary">Save &amp; next &rarr;</button>
+  <button id="nextOpen">Next unlabelled</button>
+  <button id="export">Export labels</button>
+  <label><button id="importBtn" type="button">Import</button><input id="import" type="file" accept=".json" hidden></label>
+</header>
+<main>
+  <section>
+    <div class="img"><img id="img" alt="product image"></div>
+    <div class="meta" id="meta"></div>
+  </section>
+  <section>
+    <h2 id="title"></h2>
+    <div class="meta" id="sub"></div>
+    <div id="descBox" class="field" hidden><div class="desc" id="desc"></div></div>
+
+    <div class="field"><label class="t">Colours of the product <small>up to 3, main colour first; ignore the background</small></label><div class="chips" id="colors"></div></div>
+    <div class="field"><label class="t">Pattern</label><div class="chips" id="pattern"></div></div>
+    <div class="field"><label class="t">Brand logos visible in the image <small>comma separated, lower case</small></label>
+      <input type="text" id="logos" placeholder="e.g. nike, adidas">
+      <div class="chips" style="margin-top:6px"><span class="chip" id="noLogo">no logo visible</span></div></div>
+    <div class="field"><label class="t">Readable text on the product <small>leave empty if none</small></label><input type="text" id="imgText"></div>
+    <div class="field"><label class="t">Brand <small>pre-filled from the rules; correct it if wrong, clear it if unknown</small></label><input type="text" id="brand"></div>
+    <div class="field"><label class="t">Type <small>pre-filled from the rules; the product's own type in a few words</small></label><input type="text" id="type"></div>
+    <div class="field" id="genderBox"><label class="t">Gender</label><div class="chips" id="gender"></div></div>
+    <div class="field" id="dietBox" hidden><label class="t">Diet claims on the pack or in the title</label><div class="chips" id="diet"></div></div>
+    <div class="field" id="bookBox" hidden>
+      <label class="t">Topics <small>what the book is about, 1 to 4, comma separated</small></label><input type="text" id="topics" placeholder="e.g. personal finance, investing">
+      <label class="t" style="margin-top:10px">Audience <small>e.g. beginners, children 8-12, UPSC aspirants, general</small></label><input type="text" id="audience">
+    </div>
+    <div class="field"><div class="chips"><span class="chip" id="badImg">image is wrong or unusable</span></div></div>
+    <div class="field"><label class="t">Note <small>optional</small></label><input type="text" id="note"></div>
+    <p class="hint">Keys: Ctrl+Enter save and next, Alt+Left previous. Labels save in this browser as you go; use Export to write the file.</p>
+  </section>
+</main>
+<script src="g5_sample.js"></script>
+<script>
+const KEY = "cartly_g5_labels_v1";
+const COLORS = {black:"#111",white:"#fff",cream:"#f3ead2",grey:"#8a8a8a",silver:"#c0c0c0",red:"#d22",maroon:"#7a1020",pink:"#f07aa8",peach:"#f6b28c",orange:"#f08020",yellow:"#f4d020",gold:"#c9a227",beige:"#d8c6a0",brown:"#7a4a20",tan:"#c49a6c",green:"#2a9a3a",olive:"#707a30",teal:"#108080","sky blue":"#7cc0f0",blue:"#2050d0",navy:"#14215a",purple:"#7030a0",lavender:"#b9a2e0",multicolour:"conic-gradient(red,yellow,green,blue,red)",transparent:"repeating-linear-gradient(45deg,#ccc 0 3px,#fff 3px 6px)"};
+const PATTERNS = ["solid","striped","checked","floral","printed","graphic","textured","other","not applicable"];
+const GENDERS = ["men","women","unisex","kids","not applicable"];
+const DIETS = ["veg","non-veg","vegan","sugar-free","no added sugar","gluten-free","jain","keto","organic","high protein","none"];
+const GENDER_GROUPS = new Set(["womens_clothing","mens_clothing","footwear","bags_watches_accessories","jewellery","sports","beauty","toys_baby"]);
+let labels = {};
+try { labels = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { labels = {}; }
+let i = 0;
+const $ = id => document.getElementById(id);
+
+function chips(box, values, multi, max, swatch) {
+  box.innerHTML = "";
+  values.forEach(v => {
+    const c = document.createElement("span");
+    c.className = "chip"; c.dataset.v = v;
+    c.innerHTML = (swatch ? `<i style="background:${COLORS[v]}"></i>` : "") + v;
+    c.onclick = () => {
+      if (!multi) box.querySelectorAll(".chip").forEach(x => x !== c && x.classList.remove("on"));
+      else if (!c.classList.contains("on") && max && box.querySelectorAll(".on").length >= max) return;
+      c.classList.toggle("on");
+      if (multi) c.dataset.order = Date.now();
+    };
+    box.appendChild(c);
+  });
+}
+function getChips(box) {
+  return [...box.querySelectorAll(".on")].sort((a, b) => (a.dataset.order || 0) - (b.dataset.order || 0)).map(c => c.dataset.v);
+}
+function setChips(box, vals) {
+  box.querySelectorAll(".chip").forEach(c => { const k = (vals || []).indexOf(c.dataset.v); c.classList.toggle("on", k >= 0); c.dataset.order = k; });
+}
+chips($("colors"), Object.keys(COLORS), true, 3, true);
+chips($("pattern"), PATTERNS, false);
+chips($("gender"), GENDERS, false);
+chips($("diet"), DIETS, true);
+$("noLogo").onclick = () => $("noLogo").classList.toggle("on");
+$("badImg").onclick = () => $("badImg").classList.toggle("on");
+
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(labels)); } catch (e) {} }
+function save() {
+  const p = G5[i];
+  const split = s => s.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
+  labels[p.id] = {
+    id: p.id, asin: p.asin, group: p.group,
+    colors: getChips($("colors")), pattern: getChips($("pattern"))[0] || null,
+    logo_brands: $("noLogo").classList.contains("on") ? [] : split($("logos").value),
+    no_logo: $("noLogo").classList.contains("on"),
+    image_text: $("imgText").value.trim(),
+    brand: $("brand").value.trim() || null, brand_changed: ($("brand").value.trim() || null) !== (p.rule_brand || null),
+    type: $("type").value.trim().toLowerCase() || null, type_changed: ($("type").value.trim().toLowerCase() || null) !== (p.rule_type || null),
+    gender: GENDER_GROUPS.has(p.group) ? (getChips($("gender"))[0] || null) : null,
+    diet: p.group === "grocery" ? getChips($("diet")) : null,
+    topics: p.group === "books" ? split($("topics").value) : null,
+    audience: p.group === "books" ? ($("audience").value.trim() || null) : null,
+    bad_image: $("badImg").classList.contains("on"),
+    note: $("note").value.trim(), labelled_at: new Date().toISOString(),
+  };
+  persist();
+}
+function show() {
+  const p = G5[i], l = labels[p.id] || {};
+  $("img").onerror = () => { if ($("img").src !== p.img_url) $("img").src = p.img_url; };
+  $("img").src = p.img;
+  $("title").textContent = p.title;
+  $("sub").textContent = `#${p.id} · ${p.group} › ${p.sub} · image role: ${p.role}` + (p.author ? ` · by ${p.author}` : "");
+  $("meta").innerHTML = `<a href="${p.url}" target="_blank" rel="noopener">Open on Amazon</a> · ${p.asin}`;
+  $("descBox").hidden = !p.desc; $("desc").textContent = p.desc || "";
+  setChips($("colors"), l.colors); setChips($("pattern"), l.pattern ? [l.pattern] : []);
+  setChips($("gender"), l.gender ? [l.gender] : []); setChips($("diet"), l.diet);
+  $("logos").value = (l.logo_brands || []).join(", ");
+  $("noLogo").classList.toggle("on", !!l.no_logo);
+  $("imgText").value = l.image_text || "";
+  $("brand").value = l.id ? (l.brand || "") : (p.rule_brand || "");
+  $("type").value = l.id ? (l.type || "") : (p.rule_type || "");
+  $("topics").value = (l.topics || []).join(", "); $("audience").value = l.audience || "";
+  $("badImg").classList.toggle("on", !!l.bad_image);
+  $("note").value = l.note || "";
+  $("genderBox").hidden = !GENDER_GROUPS.has(p.group);
+  $("dietBox").hidden = p.group !== "grocery";
+  $("bookBox").hidden = p.group !== "books";
+  const n = Object.keys(labels).length;
+  $("count").innerHTML = `${i + 1} / ${G5.length} · <span class="done">${n} labelled</span>` + (l.id ? " · this one done" : "");
+  window.scrollTo(0, 0);
+}
+function go(k) { i = Math.max(0, Math.min(G5.length - 1, k)); show(); }
+$("next").onclick = () => { save(); go(i + 1); };
+$("prev").onclick = () => go(i - 1);
+$("nextOpen").onclick = () => { const k = G5.findIndex((p, j) => j > i && !labels[p.id]); go(k < 0 ? G5.findIndex(p => !labels[p.id]) : k); };
+$("jump").onchange = e => { const k = G5.findIndex(p => p.id === +e.target.value); if (k >= 0) go(k); e.target.value = ""; };
+$("export").onclick = () => {
+  const blob = new Blob([JSON.stringify(Object.values(labels).sort((a, b) => a.id - b.id), null, 1)], {type: "application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "g5_labels.json"; a.click();
+};
+$("importBtn").onclick = () => $("import").click();
+$("import").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { JSON.parse(await f.text()).forEach(l => { labels[l.id] = l; }); persist(); show(); } catch (err) { alert("Could not read that file."); }
+};
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.key === "Enter") { e.preventDefault(); $("next").click(); }
+  if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); $("prev").click(); }
+});
+go(Math.max(0, G5.findIndex(p => !labels[p.id])));
+</script>
+</body>
+</html>

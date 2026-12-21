@@ -1,0 +1,81 @@
+CARTLY - FILES REMOVED TO SAVE SPACE, AND HOW TO DOWNLOAD THEM AGAIN
+Written 2026-12-13. Every file below was checked against its online copy (same SHA-256 or same byte size)
+before it was deleted. Run all commands from the project root: D:\Coding\Project\Cartly (or wherever it lives).
+
+Needs: Python with `pip install -U huggingface_hub kaggle`, and your Kaggle token in
+C:\Users\<you>\.kaggle\kaggle.json (kaggle.com > Settings > Create New Token).
+
+=====================================================================================================
+1. SHIPPED MODELS  (3.23 GB)  - Hugging Face, public repo mithil77/cartly-models
+=====================================================================================================
+Removed:
+  models/onnx/qwen3_emb_w8.onnx            models/onnx/qwen3_emb_w8.onnx.data        (1.04 GB)
+  models/onnx/siglip2_text_fp32.onnx       models/onnx/siglip2_text_fp32.onnx.data   (1.05 GB)
+  models/onnx/laya/heads_fp32.onnx         models/onnx/laya/heads_fp32.onnx.data     (1.14 GB)
+
+Easiest (the project's own setup, checks every file against release/manifest.json):
+  python scripts/setup.py --profile full --only models
+
+Or by hand:
+  hf download mithil77/cartly-models --include "models/onnx/*" --local-dir .
+
+=====================================================================================================
+2. QWEN LANGUAGE MODEL  (0.37 GB)  - Hugging Face, unsloth/Qwen3-0.6B-GGUF
+=====================================================================================================
+Removed:
+  models/qwen/Qwen3-0.6B-Q4_K_M.gguf
+  SHA-256 ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a
+
+  python scripts/setup.py --profile full --only qwen
+Or:
+  hf download unsloth/Qwen3-0.6B-GGUF Qwen3-0.6B-Q4_K_M.gguf --revision 50968a4468ef4233ed78cd7c3de230dd1d61a56b --local-dir models/qwen
+
+=====================================================================================================
+3. LLAMA-SERVER PROGRAM  (0.1 GB)  - GitHub, llama.cpp release b11516
+=====================================================================================================
+Removed:
+  tools/llama.cpp/  (llama-b11516-bin-win-cpu-x64.zip and its unzipped b11516/ folder)
+  SHA-256 of the zip: 3b3cfa85b7c895b5cf580da009704c32d55975148ed3aaa6758efb815e9d062c
+  (tools/label/ was kept)
+
+  python scripts/setup.py --profile full --only llama
+Or download and unzip into tools/llama.cpp/b11516/:
+  https://github.com/ggml-org/llama.cpp/releases/download/b11516/llama-b11516-bin-win-cpu-x64.zip
+
+=====================================================================================================
+4. PUBLISHED CATALOG COPY  .release/  (0.27 GB)  - Kaggle, YOUR PRIVATE dataset mithilpatidar/cartly-catalog
+=====================================================================================================
+Removed:
+  .release/data/catalog/*  and  .release/data/catalog/lite/*   (the filtered copies that were uploaded)
+  .release/release_build.json
+
+  kaggle datasets download mithilpatidar/cartly-catalog -p .release_dl --unzip
+Kaggle flattens the names (data__catalog__lite__vec_txt.npy). Put each file back under .release/ with "__"
+turned into folders, e.g. data__catalog__lite__vec_txt.npy -> .release/data/catalog/lite/vec_txt.npy.
+
+WARNING: `python scripts/setup.py --only catalog` writes this filtered version into data/catalog/ and would
+REPLACE your local data/catalog/, which is a different (unfiltered) build that was NOT deleted. Only run the
+catalog step if you want the published version there.
+
+=====================================================================================================
+5. RAW SOURCE DATASETS  data/raw/  (2.13 GB)
+=====================================================================================================
+a) data/raw/a_lokeshparab/   140 CSV files, 374,413,008 bytes   - Kaggle (public)
+     kaggle datasets download lokeshparab/amazon-products-dataset -p data/raw/a_lokeshparab --unzip
+
+b) data/raw/b_asaniczka/amz_in_total_products_data_processed.csv   669,879,462 bytes   - Kaggle (public)
+     kaggle datasets download asaniczka/amazon-india-products-2023-1-5m-products -p data/raw/b_asaniczka --unzip
+
+c) data/raw/c_mcauley/asin2category.json   1,246,846,569 bytes   - Hugging Face (public dataset)
+     hf download McAuley-Lab/Amazon-Reviews-2023 asin2category.json --repo-type dataset --local-dir data/raw/c_mcauley
+
+d) data/raw/d_indrajeet/amazon_products (1).csv   398,206 bytes   - Kaggle (public)
+     kaggle datasets download indrajeetbadhel/real-time-amazon-india-product-data -p data/raw/d_indrajeet --unzip
+
+=====================================================================================================
+AFTER RESTORING
+=====================================================================================================
+  python scripts/doctor.py --profile full --hash      (checks every shipped file's checksum)
+
+NOT deleted (exist only on this computer): models/laya/ (your fine-tuned Laya weights), the other ONNX
+exports in models/onnx/, data/catalog/, data/images/, data/interim/, data/eval/, data/laya/, build/, and all code.

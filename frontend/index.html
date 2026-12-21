@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cartly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&family=Inter+Tight:wght@700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --canvas: #F7F4EE; --surface: #FFFFFF; --sunk: #EFEAE1; --ink: #1A1814; --muted: #6B655B; --line: #E2DCD0;
+  --accent: #E8743B; --accent-soft: #FBE3D3; --indigo: #3D3F99; --indigo-soft: #E4E4F6;
+  --success: #2F8F5B; --warning: #C98A12; --danger: #C2412D; --photo: #F3F1EC;
+  --shadow: 0 1px 2px rgba(26,24,20,.06), 0 4px 12px rgba(26,24,20,.04);
+  --lift: 0 8px 32px rgba(26,24,20,.12);
+  --ease: cubic-bezier(.22,1,.36,1);
+  --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #121110; --surface: #1C1A18; --sunk: #171513; --ink: #F2EEE7; --muted: #A29B90; --line: #2E2B27;
+    --accent: #F08A50; --accent-soft: #3A2418; --indigo: #8E91F0; --indigo-soft: #22234A; --photo: #E9E5DD;
+    --shadow: 0 1px 2px rgba(0,0,0,.3); --lift: 0 8px 32px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #121110; --surface: #1C1A18; --sunk: #171513; --ink: #F2EEE7; --muted: #A29B90; --line: #2E2B27;
+  --accent: #F08A50; --accent-soft: #3A2418; --indigo: #8E91F0; --indigo-soft: #22234A; --photo: #E9E5DD;
+  --shadow: 0 1px 2px rgba(0,0,0,.3); --lift: 0 8px 32px rgba(0,0,0,.5);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--canvas); color: var(--ink); font: 400 15px/24px var(--sans); min-height: 100vh; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+
+/* header */
+header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px;
+  padding: 0 32px; height: 72px; background: color-mix(in srgb, var(--canvas) 85%, transparent); backdrop-filter: blur(12px); }
+.mark { font: 500 24px/1 var(--serif); letter-spacing: -.5px; background: none; border: 0; padding: 0; }
+.mark i { color: var(--accent); font-style: normal; }
+.theme { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px; font-size: 13px; color: var(--muted); }
+
+/* search bar: lives in the hero, docks into the header once results show */
+.bar { display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 28px; box-shadow: var(--lift);
+  padding: 0 8px 0 24px; height: 56px; width: min(720px, 100%); position: relative; transition: width .45s var(--ease), height .45s var(--ease); }
+.bar::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: -1px; height: 2px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, #E8743B, #3D3F99, #E9A6C0, #E8743B); background-size: 300% 100%; transition: opacity .2s; }
+.busy .bar::after { opacity: 1; animation: flow 1.4s linear infinite; }
+@keyframes flow { to { background-position: 300% 0; } }
+.bar input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 400 17px var(--sans); color: var(--ink); }
+.bar input::placeholder { color: var(--muted); }
+.go { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
+.stage { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+
+/* home */
+.hero { text-align: center; padding: 96px 16px 48px; display: flex; flex-direction: column; align-items: center; transition: opacity .3s, transform .45s var(--ease); }
+.hero h1 { font: 500 56px/60px var(--serif); letter-spacing: -1.5px; margin: 0 0 12px; }
+.hero p { color: var(--muted); font-size: 17px; margin: 0 0 32px; }
+.starters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; max-width: 760px; }
+.how { max-width: 760px; margin: 56px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; text-align: left; color: var(--muted); font-size: 14px; line-height: 22px; }
+.how b { display: block; color: var(--ink); font: 500 18px/26px var(--serif); margin-bottom: 4px; }
+
+.chip { border: 0; border-radius: 999px; padding: 6px 14px; font: 500 13px/20px var(--sans); background: var(--accent-soft); color: var(--ink); white-space: nowrap; }
+.chip:hover { background: color-mix(in srgb, var(--accent) 25%, var(--accent-soft)); }
+
+/* results */
+body.results .hero { display: none; }
+body:not(.results) main { display: none; }
+body.results header .slot { flex: 1; min-width: 0; display: flex; justify-content: center; }
+body.results .bar { width: min(560px, 100%); height: 48px; box-shadow: var(--shadow); }
+main { max-width: 1280px; margin: 0 auto; padding: 8px 32px 96px; }
+.trail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); min-height: 24px; }
+.trail button { background: none; border: 0; padding: 0 2px; color: var(--muted); text-decoration: underline transparent; }
+.trail button:hover { color: var(--indigo); text-decoration-color: currentColor; }
+.trail button.now { color: var(--ink); font-weight: 500; }
+.trail span { opacity: .5; }
+
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0 16px; min-height: 32px; }
+.filter { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 12px; font: 500 13px/20px var(--sans);
+  background: var(--surface); border: 1px solid var(--line); animation: lift .28s var(--ease) both; white-space: nowrap; flex: none; }
+.filter.price { background: var(--accent-soft); border-color: transparent; }
+.filter.soft { border-style: dashed; }
+.filter.exclude { color: var(--danger); }
+.filter.relaxed { background: color-mix(in srgb, var(--warning) 15%, var(--surface)); border-color: var(--warning); color: var(--ink); }
+.filter .k { color: var(--muted); font-weight: 400; }
+.dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line); }
+@keyframes lift { from { opacity: 0; transform: translateY(-14px) scale(.9); } }
+.sort { margin-left: auto; font-size: 13px; color: var(--muted); }
+
+.note { border-left: 3px solid var(--indigo); background: var(--indigo-soft); border-radius: 0 12px 12px 0; padding: 12px 18px; margin-bottom: 24px;
+  font: italic 400 18px/26px var(--serif); max-width: 80ch; }
+.note:empty { display: none; }
+.note .muted { display: block; font: 12px var(--mono); font-style: normal; color: var(--muted); margin-top: 6px; }
+.note .w { animation: fade .25s both; }
+@keyframes fade { from { opacity: 0; } }
+
+.error { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); border-radius: 12px; padding: 10px 16px; margin-bottom: 16px; display: flex; gap: 12px; align-items: center; }
+.error button { background: var(--danger); color: #fff; border: 0; border-radius: 12px; padding: 4px 12px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 24px; }
+.card { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+  color: inherit; text-decoration: none; transition: transform .15s ease-out, box-shadow .15s ease-out; animation: enter .22s ease-out both; }
+.card:hover { transform: translateY(-4px); box-shadow: var(--lift); }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+.card.best { outline: 2px solid var(--accent); }
+.pic { aspect-ratio: 4/5; background: var(--photo); position: relative; overflow: hidden; }
+.pic img { position: absolute; inset: 9%; width: 82%; height: 82%; object-fit: contain; mix-blend-mode: multiply; }
+.pic .tile { position: absolute; inset: 0; }
+.ribbon { position: absolute; top: 12px; left: 12px; background: var(--accent); color: #fff; font: 500 12px/16px var(--sans); padding: 3px 10px; border-radius: 999px; }
+.tile { width: 100%; height: 100%; padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; }
+.tile b { font: 500 22px/28px var(--serif); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.tile small { color: var(--muted); margin-top: 8px; }
+.body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.brand { font: 500 12px/16px var(--sans); color: var(--muted); letter-spacing: .2px; }
+.title { font: 500 15px/22px var(--sans); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rate { font-size: 12px; color: var(--muted); }
+.price { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.price b { font: 700 18px/22px "Inter Tight", var(--sans); }
+.price s { color: var(--muted); font-size: 13px; }
+.price em { color: var(--success); font-style: normal; font-size: 13px; font-weight: 500; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tag { font: 500 11px/16px var(--sans); letter-spacing: .2px; padding: 2px 8px; border-radius: 999px; background: var(--sunk); color: var(--muted); }
+.skel { aspect-ratio: 4/6.2; border-radius: 16px; background: linear-gradient(100deg, var(--sunk) 30%, var(--canvas) 50%, var(--sunk) 70%); background-size: 300% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+
+.empty { text-align: center; padding: 64px 16px; grid-column: 1/-1; }
+.empty h2 { font: 500 24px/30px var(--serif); margin: 0 0 6px; }
+.empty p { color: var(--muted); margin: 0; }
+
+.next { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 32px; }
+.timing { position: fixed; bottom: 0; left: 0; right: 0; padding: 8px 32px; font: 12px/16px var(--mono); color: var(--muted);
+  background: color-mix(in srgb, var(--canvas) 90%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+.timing:empty { display: none; }
+
+@media (max-width: 720px) {
+  header { padding: 0 16px; gap: 12px; height: 64px; }
+  body.results header .mark { display: none; }
+  .theme { padding: 6px 8px; white-space: nowrap; }
+  .hero { padding: 48px 16px 32px; text-align: left; align-items: stretch; }
+  .hero h1 { font-size: 36px; line-height: 40px; }
+  .starters { justify-content: flex-start; }
+  .how { grid-template-columns: 1fr; padding: 0 16px; }
+  main { padding: 8px 16px 96px; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .sort { display: none; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .stage { display: none; }
+  .timing { padding: 8px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .12s !important; animation-iteration-count: 1 !important; transition-duration: .12s !important; }
+  .card:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <button class="mark" id="home" aria-label="cartly home">cartly<i>•</i></button>
+  <div class="slot" id="slot"></div>
+  <button class="theme" id="theme">Theme: system</button>
+</header>
+
+<section class="hero" id="hero">
+  <h1>Shop the way you talk.</h1>
+  <p>Describe what you want in a sentence. Cartly turns it into filters and shows products.</p>
+  <form class="bar" id="bar" autocomplete="off">
+    <input id="q" name="q" aria-label="Search" placeholder="blue running shoes under ₹3,000…">
+    <span class="stage" id="stage"></span>
+    <button class="go" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <div class="starters" id="starters"></div>
+  <div class="how">
+    <div><b>Say it plainly</b>Hindi, English or both. “cotton ki printed kurti 600 tak” works.</div>
+    <div><b>See what was understood</b>Your sentence becomes filter chips: colour, category, budget, brand.</div>
+    <div><b>Keep talking</b>“only Nike”, “cheaper ones”, “show more” change the same set of products.</div>
+  </div>
+</section>
+
+<main id="main">
+  <nav class="trail" id="trail" aria-label="Your searches"></nav>
+  <div class="filters" id="filters"></div>
+  <div id="err"></div>
+  <div class="note" id="note" aria-live="polite"></div>
+  <div class="grid" id="grid"></div>
+  <div class="next" id="next"></div>
+</main>
+<footer class="timing" id="timing"></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const STARTERS = ["red saree for wedding", "floral kurti cotton under 800", "running shoes for men under 3000",
+  "bluetooth earbuds under 2000", "black lehenga for sangeet, budget 5000", "cotton ki printed kurti 600 tak"];
+const PLACEHOLDERS = ["blue running shoes under ₹3,000…", "a gift for my dad who likes cooking…", "kurta for a wedding, not too shiny…", "laal saree shaadi ke liye…"];
+const COLORS = { red: "#C8352E", blue: "#2F5DA8", black: "#1A1814", white: "#FFFFFF", green: "#2F8F5B", yellow: "#E5C032", pink: "#E9A6C0",
+  grey: "#9A958C", gray: "#9A958C", brown: "#7A5233", orange: "#E8743B", purple: "#6B4C9A", navy: "#1F2E5A", beige: "#D9C8A9", maroon: "#6E1F2A", gold: "#C9A13B", silver: "#C0C0C0" };
+const TILE = ["#FBE3D3", "#E4E4F6", "#DDEBDD", "#F1E6CF", "#DCEAF4", "#F6DDE4"];
+const STAGE = { understanding: "understanding…", searching: "searching…", writing: "writing…" };
+const KIND = { category_l1: "group", category_l2: "type", color_family: "colour", colors: "shade", brand_key: "brand", logo_brands: "logo",
+  gender: "for", pattern: "pattern", material: "material", occasion: "occasion", audience: "for", author_key: "author", topics: "topic", diet: "diet" };
+
+let sid = null, trail = [], ctrl = null, lastText = "";
+
+// ---- home
+$("starters").replaceChildren(...STARTERS.map(t => chipBtn(t)));
+let ph = 0;
+setInterval(() => { if (!document.body.classList.contains("results")) $("q").placeholder = PLACEHOLDERS[++ph % PLACEHOLDERS.length]; }, 3000);
+
+function chipBtn(text) {
+  const b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.textContent = text;
+  b.onclick = () => ask(text);
+  return b;
+}
+
+$("bar").onsubmit = e => { e.preventDefault(); const t = $("q").value.trim(); if (t) ask(t); };
+$("home").onclick = () => { ctrl?.abort(); sid = null; trail = []; document.body.classList.remove("results", "busy");
+  $("hero").insertBefore($("bar"), $("starters")); $("q").value = ""; $("timing").textContent = ""; };
+addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); } });
+
+// ---- theme
+const THEMES = ["system", "light", "dark"];
+let theme = (() => { try { return localStorage.getItem("theme") || "system"; } catch { return "system"; } })();
+function applyTheme() { if (theme === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
+  $("theme").textContent = { system: "Auto", light: "Light", dark: "Dark" }[theme]; $("theme").title = "Theme: " + theme; }
+$("theme").onclick = () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; try { localStorage.setItem("theme", theme); } catch {} applyTheme(); };
+applyTheme();
+
+// ---- a turn: post the sentence, apply each event as it arrives
+async function ask(text, fromTrail = -1) {
+  ctrl?.abort();
+  ctrl = new AbortController();
+  lastText = text;
+  if (!document.body.classList.contains("results")) {
+    document.body.classList.add("results");
+    $("slot").append($("bar"));
+  }
+  if (fromTrail >= 0) trail = trail.slice(0, fromTrail);
+  trail.push(text);
+  renderTrail();
+  $("q").value = ""; $("q").placeholder = "Refine: only Nike, cheaper ones, show more…";
+  $("err").replaceChildren();
+  $("next").replaceChildren();
+  document.body.classList.add("busy");
+  const t0 = performance.now();
+  try {
+    const res = await fetch("/turn", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, session_id: sid }), signal: ctrl.signal });
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const block = buf.slice(0, i); buf = buf.slice(i + 2);
+        const ev = /^event: (.*)$/m.exec(block)?.[1], data = /^data: (.*)$/m.exec(block)?.[1];
+        if (ev && data) on(ev, JSON.parse(data), t0);
+      }
+    }
+  } catch (e) {
+    if (e.name !== "AbortError") showError("Couldn't reach the Cartly server. Start it, then retry.");
+  } finally {
+    document.body.classList.remove("busy");
+    $("stage").textContent = "";
+  }
+}
+
+function on(ev, d, t0) {
+  if (ev === "session") sid = d.id;
+  else if (ev === "status") {
+    $("stage").textContent = STAGE[d.stage] || "";
+    if (d.stage === "understanding") { $("note").replaceChildren(); skeletons(); }
+  }
+  else if (ev === "filters") renderFilters(d);
+  else if (ev === "cards") { if (!d.keep) renderCards(d.items); else if ($("grid").querySelector(".skel")) restoreGrid(); }
+  else if (ev === "note") writeNote(d);
+  else if (ev === "suggestions") $("next").replaceChildren(...d.chips.map(chipBtn));
+  else if (ev === "done") {
+    const parts = [`understood ${(d.understood_ms / 1000).toFixed(2)}s`];
+    if (d.searched_ms) parts.push(`searched ${(d.searched_ms / 1000).toFixed(2)}s`);
+    if (d.wrote_ms > 5) parts.push(`wrote ${(d.wrote_ms / 1000).toFixed(2)}s`);
+    parts.push(`total ${(d.total_ms / 1000).toFixed(2)}s`, `path: ${d.route}`);
+    if (d.degraded) parts.push("rules only");
+    $("timing").textContent = parts.join("   ");
+  }
+  else if (ev === "error") { showError(d.message); restoreGrid(); }
+}
+
+function renderTrail() {
+  const out = [];
+  trail.forEach((t, i) => {
+    if (i) { const s = document.createElement("span"); s.textContent = "›"; out.push(s); }
+    const b = document.createElement("button");
+    b.textContent = t; b.className = i === trail.length - 1 ? "now" : "";
+    b.onclick = () => replayTo(i);
+    out.push(b);
+  });
+  $("trail").replaceChildren(...out);
+}
+
+// Going back along the trail: a fresh session replays the steps up to that one, so the plan is rebuilt exactly.
+async function replayTo(i) {
+  const steps = trail.slice(0, i + 1);
+  sid = null; trail = [];
+  for (let k = 0; k < steps.length - 1; k++) {
+    const r = await fetch("/turn", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: steps[k], session_id: sid }) });
+    const txt = await r.text();
+    sid = sid || JSON.parse(/event: session\ndata: (.*)/.exec(txt)[1]).id;
+    trail.push(steps[k]);
+  }
+  ask(steps[steps.length - 1]);
+}
+
+let prevGrid = [];
+function skeletons() {
+  prevGrid = [...$("grid").children];
+  $("grid").replaceChildren(...Array.from({ length: 8 }, () => Object.assign(document.createElement("div"), { className: "skel" })));
+}
+function restoreGrid() { $("grid").replaceChildren(...prevGrid); }
+
+function renderFilters(d) {
+  const out = d.chips.map((c, i) => {
+    const el = document.createElement("span");
+    el.className = "filter " + (c.kind === "price" ? "price" : c.kind === "exclude" ? "exclude" : c.strength === "soft" ? "soft" : "");
+    el.style.animationDelay = i * 40 + "ms";
+    if (KIND[c.kind] && c.kind !== "price") el.innerHTML = `<span class="k">${KIND[c.kind]}</span>`;
+    if ((c.kind === "color_family" || c.kind === "colors") && COLORS[c.label]) {
+      const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLORS[c.label]; el.append(dot);
+    }
+    el.append(c.label);
+    if (c.strength === "soft") el.title = "preferred, not required";
+    return el;
+  });
+  if (d.relaxed) {
+    const el = document.createElement("span");
+    el.className = "filter relaxed"; el.textContent = "loosened: " + d.relaxed; el.style.animationDelay = out.length * 40 + "ms";
+    out.push(el);
+  }
+  if (d.sort && d.sort !== "relevance") {
+    const s = document.createElement("span"); s.className = "sort"; s.textContent = "Sort: " + d.sort.replace("_", " "); out.push(s);
+  }
+  $("filters").replaceChildren(...out);
+}
+
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+function renderCards(items) {
+  if (!items.length) {
+    const chips = [...$("filters").querySelectorAll(".filter")].map(f => f.textContent);
+    $("grid").innerHTML = `<div class="empty"><h2>Nothing matched all of that.</h2><p>Try a shorter sentence, or drop one constraint${chips.length ? ": " + chips.join(", ") : ""}.</p></div>`;
+    return;
+  }
+  $("grid").replaceChildren(...items.map((c, i) => {
+    const a = document.createElement("a");
+    a.className = "card" + (i === 0 && c.reasons.length ? " best" : "");
+    a.href = c.url || "#"; a.target = "_blank"; a.rel = "noopener";
+    a.style.animationDelay = i * 30 + "ms";
+    const pic = document.createElement("div"); pic.className = "pic";
+    if (c.image_url) {
+      const img = new Image(); img.loading = "lazy"; img.alt = ""; img.src = c.image_url;
+      img.onerror = () => pic.replaceChildren(tile(c, i));
+      pic.append(img);
+    } else pic.append(tile(c, i));
+    if (i === 0 && c.reasons.length) pic.insertAdjacentHTML("beforeend", `<span class="ribbon">Best match</span>`);
+    const body = document.createElement("div"); body.className = "body";
+    const who = c.brand || c.author;
+    body.innerHTML = (who ? `<div class="brand"></div>` : "") + `<div class="title"></div>` +
+      (c.rating ? `<div class="rate">★ ${c.rating.toFixed(1)}${c.rating_count ? " (" + c.rating_count.toLocaleString("en-IN") + ")" : ""}</div>` : "") +
+      `<div class="price">${c.price_inr ? `<b>${inr(c.price_inr)}</b>` : ""}${c.mrp_inr && c.mrp_inr > c.price_inr ? `<s>${inr(c.mrp_inr)}</s>` : ""}${c.discount_pct >= 5 ? `<em>${Math.round(c.discount_pct)}% off</em>` : ""}</div>` +
+      `<div class="tags"></div>`;
+    if (who) body.querySelector(".brand").textContent = who;
+    body.querySelector(".title").textContent = c.title || c.asin;
+    body.querySelector(".tags").replaceChildren(...c.reasons.map(r => Object.assign(document.createElement("span"), { className: "tag", textContent: r })));
+    a.append(pic, body);
+    return a;
+  }));
+}
+function tile(c, i) {
+  const t = document.createElement("div"); t.className = "tile"; t.style.background = TILE[i % TILE.length]; t.style.color = "#1A1814";
+  t.innerHTML = "<b></b><small></small>";
+  t.querySelector("b").textContent = c.title || ""; t.querySelector("small").textContent = c.author || c.brand || "";
+  return t;
+}
+
+// The note: the headline replaces it, checked sentences append word by word, a muted line says why it stopped short.
+function writeNote(d) {
+  const n = $("note");
+  if (d.text != null) { n.replaceChildren(); words(n, d.text); }
+  if (d.delta) words(n, " " + d.delta);
+  if (d.muted) { const m = document.createElement("span"); m.className = "muted"; m.textContent = d.muted; n.append(m); }
+}
+function words(n, text) {
+  text.split(/(\s+)/).forEach((w, i) => {
+    if (!w) return;
+    const s = document.createElement("span"); s.className = "w"; s.textContent = w; s.style.animationDelay = i * 15 + "ms";
+    n.append(s);
+  });
+}
+
+function showError(msg) {
+  const box = document.createElement("div"); box.className = "error";
+  box.append(msg);
+  const b = document.createElement("button"); b.textContent = "Retry"; b.onclick = () => { trail.pop(); ask(lastText); };
+  box.append(b);
+  $("err").replaceChildren(box);
+}
+</script>
+</body>
+</html>

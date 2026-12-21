@@ -1,0 +1,14 @@
+# Laptop stack. Only Qdrant for now (Phase 4); the API service joins in Phase 7.
+# Storage is a named volume, not a bind mount: bind mounts from a Windows drive are slow under WSL2.
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.19.1
+    ports:
+      - "6333:6333"   # REST
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  qdrant_storage:

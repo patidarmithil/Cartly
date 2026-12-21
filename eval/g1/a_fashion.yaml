@@ -1,0 +1,154 @@
+# G1 part A: women's clothing, men's clothing, footwear, bags and watches, jewellery.
+# Hand-written for Phase 5 step 5.3. Never used for training. Format: see eval/g1.py.
+
+# ---------------------------------------------------------------- women's clothing
+- {q: "red saree for wedding", case: occasion, i: new_search, v: 1, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['saree|\bsari\b'], color: [red], occasion: [wedding, festive], soft: [occasion]}}
+- {q: "shaadi me pehenne ke liye laal saree", lang: hi, case: occasion, i: new_search, v: 1, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['saree|\bsari\b'], color: [red], occasion: [wedding, festive], soft: [occasion]}}
+- {q: "floral kurti cotton under 800", case: three constraints, i: new_search, v: 1, bs: 2, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['kurti|kurta'], max: 800, pattern: [floral], material: [cotton, cotton blend], soft: [pattern, material]}}
+- {q: "cotton ki printed kurti 600 tak", lang: hi, case: three constraints, i: new_search, v: 1, bs: 2, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['kurti|kurta'], max: 600, pattern: [printed, floral, graphic], material: [cotton, cotton blend], soft: [pattern, material]}}
+- {q: "oversized white shirt for women", case: fit, i: new_search, v: 1, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['shirt'], tn: ['t-?shirt|sweatshirt'], color: [white], gender: women}}
+- {q: "a dress like the one alia bhatt wore in that movie", case: celebrity reference, i: new_search, v: 1, s: 1, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['dress|gown']}}
+- {q: "kurta set with dupatta", case: set, i: new_search, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['kurta|kurti', 'dupatta']}}
+- {q: "anarkali suit size XL", case: size, i: new_search, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['anarkali']}}
+- {q: "black lehenga for sangeet, budget 5000", case: budget, i: new_search, v: 1, bs: 2, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['lehenga'], color: [black], max: 5000, soft: [color]}}
+- {q: "kurti jisme pockets ho", lang: hi, case: plain search, i: new_search, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['kurti|kurta', 'pocket']}}
+- {q: "biba anarkali kurta", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], brand: [biba], t: ['anarkali|kurta']}}
+- {q: "georgette saree bina zari work ke", lang: hi, case: negation, i: new_search, v: 1, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['saree|\bsari\b'], tn: ['zari'], material: [georgette], soft: [material]}}
+- {q: "cotton night suit for ladies", case: plain search, i: new_search, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['night|pyjama|pajama|lounge'], gender: women, material: [cotton, cotton blend], soft: [material]}}
+- {q: "only yellow ones", case: follow-up refine, i: refine, v: 1, s: 2, c: womens_clothing,
+   ctx: {has_results: true, last_query: "cotton kurti for women", last_intent: new_search},
+   rel: {g: [womens_clothing], t: ['kurti|kurta'], color: [yellow]}}
+- {q: "inse thoda kam price wali dikhao", lang: hi, case: follow-up cheaper, i: refine, r: last_results, bs: 1, s: 2, c: womens_clothing,
+   ctx: {has_results: true, last_query: "party wear saree", last_intent: new_search},
+   rel: {g: [womens_clothing], t: ['saree|\bsari\b']}}
+- {q: "western dress for college farewell, not too short", case: occasion, i: new_search, v: 1, s: 2, c: womens_clothing,
+   rel: {g: [womens_clothing], t: ['dress|gown']}}
+
+# ---------------------------------------------------------------- men's clothing
+- {q: "blue jeans having nike design", case: logo print, i: new_search, b: logo_or_print_on_item, v: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['jean'], color: [blue], logo: [nike], soft: [logo]}}
+- {q: "plain black t-shirt pack of 3", case: pack count, i: new_search, v: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['t-?shirt|\btee', 'pack of 3|set of 3|3 pack|combo|pack of'], color: [black], soft: [color]}}
+- {q: "formal shirt for job interview", case: occasion, i: new_search, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['shirt'], tn: ['t-?shirt|sweatshirt'], occasion: [office], soft: [occasion]}}
+- {q: "slim fit chinos 32 waist", case: size, i: new_search, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['chino']}}
+- {q: "diwali ke liye kurta pajama set", lang: hi, case: festival occasion, i: new_search, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['kurta'], occasion: [festive, wedding], soft: [occasion]}}
+- {q: "anime print wali oversized tshirt", lang: hi, case: print subject, i: new_search, v: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['t-?shirt|\btee'], pattern: [graphic, printed], soft: [pattern]}}
+- {q: "winter jacket for men not leather", case: negation, i: new_search, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['jacket'], material_not: [leather, faux leather], gender: men, soft: [gender]}}
+- {q: "levis jeans for men under 2000", case: brand as maker, i: new_search, b: made_by_brand, bs: 2, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], brand: ["levi's"], t: ['jean'], max: 2000}}
+- {q: "levis jaisi jeans lekin sasti", lang: hi, case: brand as comparison, i: new_search, b: compared_against, bs: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['jean'], tn: ['levi']}}
+- {q: "polo tshirt with puma logo on chest", case: logo print, i: new_search, b: logo_or_print_on_item, v: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing, sports], t: ['polo'], logo: [puma], soft: [logo]}}
+- {q: "white hoodie mens", case: plain search, i: new_search, v: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['hoodie|sweatshirt'], color: [white]}}
+- {q: "checked shirt full sleeves cotton", case: pattern, i: new_search, v: 1, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['shirt'], tn: ['t-?shirt'], pattern: [checked]}}
+- {q: "shaadi ke liye nehru jacket", lang: hi, case: occasion, i: new_search, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], t: ['nehru|waistcoat|jacket'], occasion: [wedding, festive], soft: [occasion]}}
+- {q: "jockey vests pack", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: mens_clothing,
+   rel: {g: [mens_clothing], brand: [jockey], t: ['vest']}}
+- {q: "isme blue wale dikhao", lang: hi, case: follow-up refine, i: refine, r: last_results, v: 1, s: 2, c: mens_clothing,
+   ctx: {has_results: true, last_query: "men's cotton shirts", last_intent: new_search},
+   rel: {g: [mens_clothing], t: ['shirt'], tn: ['t-?shirt'], color: [blue]}}
+
+# ---------------------------------------------------------------- footwear
+- {q: "running shoes size 9 under 3000", case: budget, i: new_search, bs: 2, s: 2, c: footwear,
+   rel: {g: [footwear, sports], t: ['shoe|sneaker'], max: 3000}}
+- {q: "shoes for flat feet", case: need, i: new_search, s: 1, c: footwear,
+   rel: {g: [footwear, sports], t: ['shoe|sneaker']}}
+- {q: "white sneakers", case: plain search, i: new_search, v: 1, s: 1, c: footwear,
+   rel: {g: [footwear], t: ['sneaker|shoe'], color: [white]}}
+- {q: "formal shoes brown leather lace-up", case: four attributes, i: new_search, v: 1, s: 2, c: footwear,
+   rel: {g: [footwear], t: ['shoe|derby|oxford|brogue'], color: [brown], material: [leather, faux leather], soft: [material]}}
+- {q: "chappal for daily use", case: hindi type word, i: new_search, s: 1, c: footwear,
+   rel: {g: [footwear], t: ['chappal|slipper|flip|slide']}}
+- {q: "roz pehenne wali chappal 300 ke andar", lang: hi, case: hindi type word, i: new_search, bs: 2, s: 2, c: footwear,
+   rel: {g: [footwear], t: ['chappal|slipper|flip|slide'], max: 300}}
+- {q: "nike shoes for gym", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: footwear,
+   rel: {g: [footwear, sports], brand: [nike], t: ['shoe|sneaker|trainer']}}
+- {q: "crocs jaise clogs koi sasta option", lang: hi, case: brand as comparison, i: new_search, b: compared_against, bs: 1, s: 1, c: footwear,
+   rel: {g: [footwear], t: ['clog'], tn: ['\bcrocs\b']}}
+- {q: "black school shoes for my son", case: gender word, i: new_search, v: 1, s: 2, c: footwear,
+   rel: {g: [footwear], t: ['shoe'], gender: kids, color: [black]}}
+- {q: "bata ke formal joote", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: footwear,
+   rel: {g: [footwear], brand: [bata], t: ['shoe|derby|oxford|formal']}}
+- {q: "golden heels for a party", case: occasion, i: new_search, v: 1, s: 2, c: footwear,
+   rel: {g: [footwear], t: ['heel|sandal'], color: [gold], soft: [color]}}
+- {q: "sparx sandals for men under 1000", case: brand as maker, i: new_search, b: made_by_brand, bs: 2, s: 2, c: footwear,
+   rel: {g: [footwear], brand: [sparx], t: ['sandal|floater'], max: 1000}}
+- {q: "same as the first one but in black", case: similar with a change, i: similar_to, r: one_shown_product, v: 1, c: footwear,
+   ctx: {has_results: true, last_query: "white sneakers for men", last_intent: new_search},
+   rel: {g: [footwear], t: ['sneaker|shoe'], color: [black]}}
+- {q: "mummy ke liye walking shoes, aaram wale", lang: hi, case: gender word, i: new_search, s: 2, c: footwear,
+   rel: {g: [footwear, sports], t: ['shoe|sneaker'], gender: women}}
+
+# ---------------------------------------------------------------- bags, watches, accessories
+- {q: "laptop backpack 15.6 inch waterproof", case: accessory or device, i: new_search, s: 2, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories, laptops_computers], t: ['backpack|bag']}}
+- {q: "analog watch for men black dial", case: dial colour, i: new_search, v: 1, s: 2, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories, beauty], t: ['watch'], tn: ['smart'], gender: men, color: [black], soft: [color]}}
+- {q: "wallet for dad", case: gift wording, i: new_search, s: 1, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories], t: ['wallet'], tn: ['phone|mobile|case|cover'], gender: men, soft: [gender]}}
+- {q: "which sunglasses suit a round face?", case: advice the catalog cannot ground, i: new_search, x: 1, s: 1, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories], t: ['sunglass']}}
+- {q: "fastrack watch for girls under 2000", case: brand as maker, i: new_search, b: made_by_brand, bs: 2, s: 2, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories, beauty], brand: [fastrack], t: ['watch'], max: 2000, gender: women, soft: [gender]}}
+- {q: "cabin size trolley bag", case: size word, i: new_search, s: 1, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories], t: ['trolley|cabin|luggage|suitcase']}}
+- {q: "safari ka 24 inch trolley", lang: hi, case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories], brand: [safari], t: ['trolley|luggage|suitcase']}}
+- {q: "brown handbag chahiye office ke liye", lang: hi, case: occasion, i: new_search, v: 1, s: 2, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories], t: ['handbag|bag|tote|satchel'], color: [brown]}}
+- {q: "school bag for a class 5 kid", case: age, i: new_search, s: 2, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories, toys_baby], t: ['school|backpack|bag']}}
+- {q: "titan watch for my husband, anniversary gift", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories, beauty], brand: [titan], t: ['watch'], gender: men, soft: [gender]}}
+- {q: "casio jaisi digital watch 1000 tak", lang: hi, case: brand as comparison, i: new_search, b: compared_against, bs: 2, s: 2, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories, beauty], t: ['digital', 'watch'], tn: ['casio|smart'], max: 1000}}
+- {q: "sling bag with marvel print", case: logo print, i: new_search, b: logo_or_print_on_item, v: 1, s: 2, c: bags_watches_accessories,
+   rel: {g: [bags_watches_accessories], t: ['bag'], logo: [marvel, avengers, spiderman, batman], soft: [logo]}}
+
+# ---------------------------------------------------------------- jewellery
+- {q: "gold earrings under 500", case: gold as plating, i: new_search, v: 1, bs: 2, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['earring|jhumk|stud|hoop'], color: [gold], max: 500}}
+- {q: "oxidised jhumka", case: india style word, i: new_search, v: 1, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['jhumk|earring']}}
+- {q: "necklace set for my wedding", case: occasion, i: new_search, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['necklace|choker|haar', 'set'], occasion: [wedding, festive], soft: [occasion]}}
+- {q: "minimal chain for daily wear", case: look word, i: new_search, v: 1, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['chain|pendant|necklace']}}
+- {q: "silver ring for men", case: plain search, i: new_search, v: 1, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['\bring'], tn: ['earring|keyring|key ring'], gender: men, soft: [gender]}}
+- {q: "dulhan ke liye kundan set", lang: hi, case: occasion, i: new_search, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['kundan']}}
+- {q: "pc jeweller diamond ring", case: brand as maker, i: new_search, b: made_by_brand, s: 2, c: jewellery,
+   rel: {g: [jewellery], brand: [pc jeweller], t: ['ring']}}
+- {q: "rose gold bracelet for my girlfriend", case: gift wording, i: new_search, v: 1, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['bracelet|bangle'], color: [gold, pink], soft: [color]}}
+- {q: "chandi ki payal", lang: hi, case: india style word, i: new_search, v: 1, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['anklet|payal']}}
+- {q: "roz pehenne wala chhota mangalsutra", lang: hi, case: india style word, i: new_search, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['mangalsutra']}}
+- {q: "nose pin without piercing", case: plain search, i: new_search, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['nose']}}
+- {q: "gents ke liye gold plated kada", lang: hi, case: gold as plating, i: new_search, v: 1, s: 2, c: jewellery,
+   rel: {g: [jewellery], t: ['kada|bracelet'], gender: men, soft: [gender]}}

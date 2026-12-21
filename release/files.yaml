@@ -1,0 +1,62 @@
+# What the running app needs, and where each file comes from (docs/08 "What gets published", docs/14 licences).
+# scripts/release_manifest.py hashes the local copies into release/manifest.json; scripts/setup.py downloads
+# and checks them. Paths are relative to the project root, the same on the publisher's and the user's machine.
+
+# Public Hugging Face model repo (Apache-2.0). Shipped weights only.
+models:
+  repo: mithil77/cartly-models
+  files:
+    - models/onnx/qwen3_emb_w8.onnx
+    - models/onnx/qwen3_emb_w8.onnx.data
+    - models/onnx/siglip2_text_fp32.onnx
+    - models/onnx/siglip2_text_fp32.onnx.data
+    - models/onnx/laya/heads_fp32.onnx
+    - models/onnx/laya/heads_fp32.onnx.data
+    - models/laya/heads/heads_config.json
+    - models/laya/heads/tokenizer/tokenizer.json
+    - models/laya/heads/tokenizer/tokenizer_config.json
+    - config/laya_calibration/heads.json
+
+# Public Kaggle dataset (CC BY-NC 4.0). One list per profile; lite is the 10k subset.
+# Left out per docs/14: products whose only sources are C (the 4,000 McAuley books, dropped 2026-10-28) or D (622).
+# scripts/release_build.py writes these filtered copies under .release/ at the same paths; they are what is uploaded.
+catalog:
+  dataset: mithilpatidar/cartly-catalog
+  profiles:
+    full:
+      - data/catalog/catalog.parquet
+      - data/catalog/vec_txt.npy
+      - data/catalog/vec_txt_asins.json
+      - data/catalog/vec_img.npy
+      - data/catalog/vec_img_asins.json
+      - data/catalog/lexicon.json
+    lite:
+      - data/catalog/lite/catalog.parquet
+      - data/catalog/lite/vec_txt.npy
+      - data/catalog/lite/vec_txt_asins.json
+      - data/catalog/lite/vec_img.npy
+      - data/catalog/lite/vec_img_asins.json
+      - data/catalog/lite/lexicon.json
+
+# Not re-hosted: fetched from upstream at pinned revisions (checked 2026-10-28).
+upstream:
+  hf:
+    # tokenizers for the ONNX text encoders, and SigLIP2's image tower for photo uploads (torch)
+    - {repo: Qwen/Qwen3-Embedding-0.6B, revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3,
+       allow: ["*.json", "*.txt", "merges.txt", "vocab.json"]}
+    - {repo: google/siglip2-base-patch16-224, revision: 75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2,
+       allow: ["*.json", "*.model", "*.safetensors"]}
+  qwen_gguf: {revision: 50968a4468ef4233ed78cd7c3de230dd1d61a56b,   # the repo and file come from settings.yaml qwen
+              sha256: {Qwen3-0.6B-Q4_K_M.gguf: ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a}}
+  llama_server:
+    # release asset per platform, with the SHA-256 GitHub publishes for it; setup refuses an asset it has no
+    # checksum for, so a new `qwen.server.build` needs its digests added here (GitHub API: releases/tags/<build>)
+    url: https://github.com/ggml-org/llama.cpp/releases/download/{build}/{asset}
+    build: b11516
+    assets:
+      windows-x64: {file: llama-b11516-bin-win-cpu-x64.zip,
+                    sha256: 3b3cfa85b7c895b5cf580da009704c32d55975148ed3aaa6758efb815e9d062c}
+      linux-x64: {file: llama-b11516-bin-ubuntu-x64.tar.gz,
+                  sha256: 8fd844c411fd56475215238a7a12e6510420dbfd963c8d76f84663dafb6557c8}
+      macos-arm64: {file: llama-b11516-bin-macos-arm64.tar.gz,
+                    sha256: e7e5e5107ae9a26fa79b64d6b351b961b38cfb575e21a989d77195c18fe15c33}
